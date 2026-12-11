@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- DevTools (SmashPhil/DevTools) in-game tests, RimWorld 1.7 only. NOT loaded in normal play and never shipped:
+       output goes to Tests/bin, and tools/rwtest loads it through a temporary test-only mod:
+         ~/claude/rimworld/tools/devtools/build.sh                     (once, builds DevTools.dll)
+         dotnet build -c Release Tests/MoreEccentricMissiles.Tests.csproj
+         ~/claude/rimworld/tools/rwtest/rwtest.py adherry.very.eccentric.missiles (flag: devtools)
+       The M72 flare tests need Flares2: add (flag: with) Aelanna.EccentricTech.Flares2 to the rwtest call.
+       The mod DLL itself is the committed 1.6/Assemblies build (1.7 loads the 1.6 folder). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>MoreEccentricMissiles.Tests</RootNamespace>
+    <AssemblyName>MoreEccentricMissiles.Tests</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <OutputPath>bin\</OutputPath>
+    <DebugType>embedded</DebugType>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+    <EnableSourceLink>false</EnableSourceLink>
+    <DevToolsDll Condition="'$(DevToolsDll)' == ''">$(HOME)/claude/rimworld/tools/devtools/1.7/Assemblies/DevTools.dll</DevToolsDll>
+    <WorkshopDir Condition="'$(WorkshopDir)' == ''">/mnt/games/SteamLibrary/steamapps/workshop/content/294100</WorkshopDir>
+    <DefenseGridAssemblies>$(WorkshopDir)/3066838686/1.6/Assemblies</DefenseGridAssemblies>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4998-unstable" ExcludeAssets="runtime" />
+    <PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.2" ExcludeAssets="runtime" />
+    <Reference Include="DevTools" HintPath="$(DevToolsDll)" Private="false" />
+    <Reference Include="MoreEccentricMissiles" HintPath="..\1.6\Assemblies\MoreEccentricMissiles.dll" Private="false" />
+    <Reference Include="0EccentricProjectiles" HintPath="$(DefenseGridAssemblies)/0EccentricProjectiles.dll" Private="false" />
+    <Reference Include="EccentricDefenseGrid" HintPath="$(DefenseGridAssemblies)/EccentricDefenseGrid.dll" Private="false" />
+  </ItemGroup>
+</Project>

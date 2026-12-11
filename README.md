@@ -47,6 +47,16 @@ dotnet build Source -c Release
 
 This writes `1.6/Assemblies/MoreEccentricMissiles.dll`. RimWorld 1.7 loads the same 1.6 content and assembly (see `LoadFolders.xml`). The game and Workshop paths in `Source/MoreEccentricMissiles.csproj` default to a Linux Steam library; override them with `-p:RimWorldManaged=<.../Managed>` and `-p:WorkshopDir=<.../workshop/content/294100>`.
 
+# Tests
+
+`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 flare).
+
+```
+dotnet build -c Release Tests/MoreEccentricMissiles.Tests.csproj
+```
+
+The project expects `DevTools.dll` at `~/claude/rimworld/tools/devtools/1.7/Assemblies/` (override with `-p:DevToolsDll=...`) and the Defense Grid assemblies in the Workshop folder (`-p:WorkshopDir=...`). Load the test DLL together with `DevTools.dll` in a test-only mod and start the game with `--pid <that mod> --test --exit`; results go to `Test.log`. The M72 tests only run when Eccentric Extras - Flares is active.
+
 # Acknowledgements
 
 - A big thank you to Aelanna, the author of the original Eccentric Tech series, without whom none of this would exist

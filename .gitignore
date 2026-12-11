@@ -9,3 +9,7 @@
 !.rimsearcher/README.md
 Source/obj/
 Source/bin/
+
+# DevTools in-game tests (build output, never shipped)
+Tests/bin/
+Tests/obj/

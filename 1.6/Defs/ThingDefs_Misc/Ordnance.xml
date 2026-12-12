@@ -5,7 +5,7 @@
         <defName>ETDG_Custom_Ordnance_M71PGM</defName>
         <label>M71 PGM (smoke)</label>
         <labelShort>M71 Smoke</labelShort>
-        <description>A precision-guided short-range missile packed with a smoke generating compound that is already ignited at launch for maximum smoke coverage.\n\nIt is designed to be loaded into vertical missile launchers on military-grade starships and requires a guidance lock to fire.</description>
+        <description>A precision-guided short-range missile packed with a smoke generating compound for maximum smoke coverage.\n\nIt is designed to be loaded into vertical missile launchers on military-grade starships and requires a guidance lock to fire.</description>
         <uiOrder>110</uiOrder>
         <graphicData>
             <texPath>Eccentric/Things/Items/Ordnance_M71_Smoke</texPath>

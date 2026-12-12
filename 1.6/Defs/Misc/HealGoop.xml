@@ -72,7 +72,7 @@
     <HediffDef>
         <defName>ETDG_Custom_HealGoopNumbing</defName>
         <label>heal-goop numbing</label>
-        <description>Mechanite heal-goop from an M73 PGM is still working on this creature, dulling its pain.</description>
+        <description>Mechanite heal-goop from a missile is still working on this creature, dulling its pain.</description>
         <hediffClass>HediffWithComps</hediffClass>
         <defaultLabelColor>(140, 205, 255)</defaultLabelColor>
         <isBad>false</isBad>
@@ -114,7 +114,7 @@
         <stages>
             <li>
                 <label>I still feel sticky</label>
-                <description>That missile goop is mostly gone, but I can still feel it in places I'd rather not talk about.</description>
+                <description>The goop is mostly gone, but I can still feel it in places I'd rather not talk about.</description>
                 <baseMoodEffect>-5</baseMoodEffect>
             </li>
         </stages>

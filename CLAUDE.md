@@ -32,7 +32,9 @@ memories in `~/claude/rimworld/memory/` (index `MEMORY.md`).
 - `Languages/German (Deutsch)/DefInjected/`: German translation. Keep it in sync when English labels/descriptions change.
   M72 strings live in `Mods/Flares2/Languages/...` (that def only exists with Flares2).
 - `Textures/Eccentric/Things/`: item and projectile textures.
-- `README.md` (GitHub) and `steam-workshop.txt` (Workshop BBCode): keep both in sync when features or stats change.
+- `README.md` (GitHub) and `steam-workshop.md` (Workshop description): keep both in sync when features or stats change.
+  Never edit `steam-workshop.txt` by hand; regenerate the BBCode with
+  `python3 ~/claude/rimworld/tools/md2bbcode/md2bbcode.py steam-workshop.md steam-workshop.txt`.
 - `.rimsearcher/`: RimSearcher def snapshot + notes (`README.md`; DB is gitignored). The decompiler MCP aliases for the
   Eccentric Tech assemblies are listed there.
 

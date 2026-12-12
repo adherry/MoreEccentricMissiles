@@ -10,28 +10,17 @@
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DebugType>none</DebugType>
 
-    <!-- Override on the command line if your install differs: dotnet build -p:RimWorldManaged=... -p:WorkshopDir=... -->
-    <RimWorldManaged Condition="'$(RimWorldManaged)' == ''">/mnt/games/SteamLibrary/steamapps/common/RimWorld/RimWorldLinux_Data/Managed</RimWorldManaged>
+    <!-- Override on the command line if your Workshop folder differs: dotnet build -p:WorkshopDir=... -->
     <WorkshopDir Condition="'$(WorkshopDir)' == ''">/mnt/games/SteamLibrary/steamapps/workshop/content/294100</WorkshopDir>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
+    <!-- RimWorld 1.6 reference assemblies (the local game may already be 1.7, which has no 1.6 Managed folder) -->
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.6.4871" ExcludeAssets="runtime" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>$(RimWorldManaged)/Assembly-CSharp.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine">
-      <HintPath>$(RimWorldManaged)/UnityEngine.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(RimWorldManaged)/UnityEngine.CoreModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
     <!-- Eccentric Tech - Defense Grid (hard dependency) -->
     <Reference Include="0EccentricProjectiles">
       <HintPath>$(WorkshopDir)/3066838686/1.6/Assemblies/0EccentricProjectiles.dll</HintPath>

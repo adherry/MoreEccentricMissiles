@@ -1,14 +1,18 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using DevTools.Testing;
+using HarmonyLib;
 using RimWorld;
+using UnityEngine;
 using Verse;
 
 namespace MoreEccentricMissiles.Tests
 {
     /// <summary>
     /// The missiles on the map: Projectile_HealGoopMissile's impact damage + heal-goop explosion (direct Impact call and a
-    /// real staged flight), and the M71 / M72 explosions. These tick the game.
+    /// real staged flight), the M71 / M72 explosions,
+    /// and the M72's chemlight trail (Projectile_FlareDropMissile, Projectile_FallingLight). These tick the game.
     /// </summary>
     [TestFixture(TestType.Playing)]
     [ErrorsAllowed("Resolution too small")]
@@ -17,6 +21,7 @@ namespace MoreEccentricMissiles.Tests
     {
         private const int ExplosionTimeout = 300;
         private const int FlightTimeout = 2500;
+        private const int FallTimeout = 300;
 
         private TestWorld world;
 
@@ -145,6 +150,92 @@ namespace MoreEccentricMissiles.Tests
             yield return new WaitTicks(2);
 
             Expect.GreaterThan(world.Map.listerThings.ThingsOfDef(flare).Count, flaresBefore, "the M72 should spawn a sky flare");
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator M72FlightDropsAChemlightTrail()
+        {
+            // 46 cells: drops at 8, 16, 24 and 32 cells of flight, the 5th would be within 12 cells of the target.
+            CellRect strip = world.Strip(46);
+            IntVec3 from = new IntVec3(strip.minX, 0, strip.CenterCell.z);
+            IntVec3 target = new IntVec3(strip.maxX, 0, strip.CenterCell.z);
+            ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
+            ProjectileExtension_FlareDrop drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
+            ThingDef landedDef = DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName);
+            var missile = world.Launch(projectile, from, target) as Projectile_FlareDropMissile;
+            Expect.IsNotNull(missile, "the M72 projectile should spawn as Projectile_FlareDropMissile");
+
+            yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
+            yield return new WaitUntilTimeout(() => world.Map.listerThings.ThingsOfDef(drop.dropProjectile).Count == 0, FallTimeout);
+
+            List<Thing> lights = strip.ExpandedBy(3).ClipInsideMap(world.Map).Cells
+                .SelectMany(c => c.GetThingList(world.Map)).Where(t => t.def == landedDef).ToList();
+            Expect.GreaterThanOrEqualTo(missile.Drops, 3, "a 46-cell flight should drop at least 3 chemlights");
+            Expect.LessThanOrEqualTo(missile.Drops, 5, "a 46-cell flight should drop at most 5 chemlights (every 8 cells)");
+            Expect.AreEqual(missile.Drops, lights.Count, "every dropped chemlight should land and glow");
+            Expect.All(lights, l => l.Position.DistanceTo(target) >= drop.stopDistance - drop.driftDistance - 1.5f,
+                "no chemlight should land in the part the sky flare lights");
+            Expect.All(lights, l => l.Position.DistanceTo(from) >= drop.dropInterval - 1.5f,
+                "the first chemlight should drop one interval away from the launcher");
+            List<int> xs = lights.Select(l => l.Position.x).OrderBy(x => x).ToList();
+            for (int i = 1; i < xs.Count; i++)
+            {
+                Expect.GreaterThanOrEqualTo(xs[i] - xs[i - 1], (int)drop.dropInterval - 2, "chemlights should be spread along the path");
+            }
+            Expect.GreaterThan(world.Map.listerThings.ThingsOfDef(projectile.projectile.preExplosionSpawnThingDef).Count, 0,
+                "the M72 should still spawn its sky flare at the target");
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator DroppedChemlightFallsAndLands()
+        {
+            CellRect area = world.Area(11);
+            Vector3 start = area.CenterCell.ToVector3Shifted();
+            Vector3 end = start + new Vector3(1.5f, 0f, 0f);
+            Projectile_FallingLight light = DropChemlight(area.CenterCell, start, end, 6f);
+            Expect.AreApproximatelyEqual(6f, light.CurrentHeight, "the chemlight should start at the missile's height");
+
+            yield return new WaitTicks(25);
+            float midHeight = light.CurrentHeight;
+            Expect.IsFalse(light.Destroyed, "the chemlight should still be falling after 25 ticks");
+            Expect.LessThan(midHeight, 6f, "the chemlight should be falling");
+            Expect.GreaterThan(midHeight, 0f, "the chemlight should not have landed yet");
+
+            yield return new WaitUntilTimeout(() => light.Destroyed, FallTimeout);
+
+            IntVec3 landing = end.ToIntVec3();
+            Expect.IsNotNull(landing.GetFirstThing(world.Map, DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName)),
+                "the chemlight should glow where it lands");
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator DroppedChemlightOnARoofGoesOut()
+        {
+            CellRect area = world.Area(11);
+            Vector3 start = area.CenterCell.ToVector3Shifted();
+            Vector3 end = start + new Vector3(1.5f, 0f, 0f);
+            IntVec3 landing = end.ToIntVec3();
+            world.Roof(landing);
+            Projectile_FallingLight light = DropChemlight(area.CenterCell, start, end, 6f);
+
+            yield return new WaitUntilTimeout(() => light.Destroyed, FallTimeout);
+
+            Expect.IsNull(landing.GetFirstThing(world.Map, DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName)),
+                "a chemlight landing on a roof should not light up under it");
+            Expect.IsTrue(landing.Roofed(world.Map), "a falling chemlight should not break the roof");
+        }
+
+        private Projectile_FallingLight DropChemlight(IntVec3 cell, Vector3 start, Vector3 end, float height)
+        {
+            var light = (Projectile_FallingLight)world.Spawn(ThingMaker.MakeThing(DefDatabase<ThingDef>.GetNamed(MEM.M72ChemlightName)), cell);
+            // By reflection: the mod DLL is a 1.6 build, its Vector3 comes from another assembly at compile time
+            // (the game maps both to the same type at runtime).
+            AccessTools.Method(typeof(Projectile_FallingLight), nameof(Projectile_FallingLight.Drop))
+                .Invoke(light, new object[] { null, start, end, height });
+            return light;
         }
     }
 }

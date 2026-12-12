@@ -142,6 +142,7 @@ namespace MoreEccentricMissiles.Tests
         {
             Expect.IsNull(DefDatabase<ThingDef>.GetNamedSilentFail(MEM.M72OrdnanceName), "M72 ordnance should not load without Flares2");
             Expect.IsNull(DefDatabase<ThingDef>.GetNamedSilentFail(MEM.M72ProjectileName), "M72 projectile should not load without Flares2");
+            Expect.IsNull(DefDatabase<ThingDef>.GetNamedSilentFail(MEM.M72ChemlightName), "M72 chemlight should not load without Flares2");
         }
 
         [Test]
@@ -155,6 +156,40 @@ namespace MoreEccentricMissiles.Tests
             Expect.ReferencesAreEqual(projectile, ordnance.ordnance.projectile, "M72 ordnance should fire the M72 projectile");
             Expect.IsNotNull(projectile.projectile.preExplosionSpawnThingDef, "M72 should spawn a sky flare");
             Expect.AreEqual("EccentricSkyFlareMortar", projectile.projectile.preExplosionSpawnThingDef.defName, "M72 sky flare def");
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public void M72DropsOrangeChemlights()
+        {
+            ThingDef ordnance = DefDatabase<ThingDef>.GetNamed(MEM.M72OrdnanceName);
+            ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
+            Expect.ReferencesAreEqual(typeof(Projectile_FlareDropMissile), projectile.thingClass, "M72 projectile class");
+            var drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
+            Expect.IsNotNull(drop, "M72 should have a flare drop extension");
+            Expect.AreEqual(MEM.M72ChemlightName, drop.dropProjectile?.defName, "M72 should drop the M72 chemlight");
+            Expect.GreaterThan(drop.dropInterval, 0f, "drop interval");
+            Expect.GreaterThan(drop.maxDrops, 0, "max drops");
+
+            ThingDef chemlight = drop.dropProjectile;
+            Expect.ReferencesAreEqual(typeof(Projectile_FallingLight), chemlight.thingClass, "M72 chemlight class");
+            Expect.IsTrue(chemlight.projectile.flyOverhead, "the chemlight falls from above, it should not hit things on the way");
+            var falling = chemlight.GetModExtension<ProjectileExtension_FallingLight>();
+            Expect.AreEqual("EccentricGlowingChemlightOrange", falling?.landedThing?.defName, "the chemlight should land as an orange Flares2 chemlight");
+
+            Expect.IsTrue(ordnance.costList.Any(c => c.thingDef == ThingDefOf.Chemfuel && c.count == 70), "M72 should cost 70 chemfuel");
+            Expect.IsEmpty(drop.ConfigErrors().ToList(), "the M72 flare drop settings should have no config errors");
+            Expect.IsEmpty(falling.ConfigErrors().ToList(), "the M72 chemlight settings should have no config errors");
+        }
+
+        [Test]
+        public void FlareDropRejectsAProjectileThatCannotFall()
+        {
+            var wrongClass = new ProjectileExtension_FlareDrop { dropProjectile = MEM.M71Projectile };
+            Expect.IsNotEmpty(wrongClass.ConfigErrors().ToList(), "a dropProjectile that is no Projectile_FallingLight should be a config error");
+            Expect.IsFalse(ProjectileExtension_FlareDrop.IsDroppable(MEM.M71Projectile), "the missile should refuse to drop a non-falling projectile");
+            Expect.IsNotEmpty(new ProjectileExtension_FlareDrop().ConfigErrors().ToList(), "a missing dropProjectile should be a config error");
+            Expect.IsNotEmpty(new ProjectileExtension_FallingLight().ConfigErrors().ToList(), "a missing landedThing should be a config error");
         }
     }
 }

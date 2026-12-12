@@ -12,10 +12,11 @@ This missile creates a large smoke screen at the destination. Good to approach o
 
 ## M72 PGM (Flare) req. Eccentric Extras: Flare
 
-This missile creates a flare at the destination. Good if you either do not believe in Flare guns, do not want to bother with Mortars or resource efficiency in general. 
+This missile drops a chemlight every few tiles along its flight path and creates a flare at the destination, so a long shot leaves a trail of light from your base to the target. Good if you either do not believe in Flare guns, do not want to bother with Mortars or resource efficiency in general. 
 
 - Effect radius: 2.9 tiles
-- Cost: 50 steel, 40 chemfuel, 2 components
+- Drops an orange chemlight every 8 tiles of flight (up to 30), none in the last 12 tiles before the target; the chemlights fall from the missile and glow for about 6 hours (15000 ticks). Nothing is dropped over roofed or impassable tiles
+- Cost: 50 steel, 70 chemfuel, 2 components
 - Requires: Eccentric Extras - Flares to be active
 
 ## M73 PGM (Heal)
@@ -49,7 +50,7 @@ This writes `1.6/Assemblies/MoreEccentricMissiles.dll`. RimWorld 1.7 loads the s
 
 # Tests
 
-`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 flare).
+`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 flare and its chemlight trail).
 
 ```
 dotnet build -c Release Tests/MoreEccentricMissiles.Tests.csproj

@@ -12,11 +12,12 @@ This missile creates a large smoke screen at the destination. Good to approach o
 [/list]
 
 [h2]M72 PGM (Flare) req. Eccentric Extras: Flare[/h2]
-This missile creates a flare at the destination. Good if you either do not believe in Flare guns, do not want to bother with Mortars or resource efficiency in general.
+This missile drops a chemlight every few tiles along its flight path and creates a flare at the destination, so a long shot leaves a trail of light from your base to the target. Good if you either do not believe in Flare guns, do not want to bother with Mortars or resource efficiency in general.
 
 [list]
 [*]Effect radius: 2.9 tiles
-[*]Cost: 50 steel, 40 chemfuel, 2 components
+[*]Drops an orange chemlight every 8 tiles of flight (up to 30), none in the last 12 tiles before the target; the chemlights fall from the missile and glow for about 6 hours (15000 ticks). Nothing is dropped over roofed or impassable tiles
+[*]Cost: 50 steel, 70 chemfuel, 2 components
 [*]Requires: [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2552628275]Eccentric Extras - Flares[/url] to be active
 [/list]
 

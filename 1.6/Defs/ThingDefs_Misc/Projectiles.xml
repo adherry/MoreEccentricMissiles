@@ -49,6 +49,7 @@
     <ThingDef ParentName="EccentricDefenseGrid_BaseArtilleryProjectile" MayRequire="aelanna.eccentrictech.flares2">
         <defName>ETDG_Custom_Projectile_M72PGM_Flare</defName>
         <label>M72 precision guided flare</label>
+        <thingClass>MoreEccentricMissiles.Projectile_FlareDropMissile</thingClass>
         <graphicData>
             <texPath>Eccentric/Things/Projectiles/Projectile_M72_Flare</texPath>
         </graphicData>
@@ -60,6 +61,14 @@
             <soundExplode>Eccentric_FlareIgnite</soundExplode>
         </projectile>
         <modExtensions>
+            <!-- chemlight trail: one every 8 cells, none in the last 12 cells (the sky flare lights those) -->
+            <li Class="MoreEccentricMissiles.ProjectileExtension_FlareDrop">
+                <dropProjectile>ETDG_Custom_Projectile_M72_Chemlight</dropProjectile>
+                <dropInterval>8</dropInterval>
+                <stopDistance>12</stopDistance>
+                <maxDrops>30</maxDrops>
+                <driftDistance>1.5</driftDistance>
+            </li>
             <li Class="EccentricProjectiles.ModExtension_ProjectileEffects">
                 <effects>
                     <li>Eccentric_ArtilleryMissileTrail</li>
@@ -88,6 +97,31 @@
                         <startSound>Eccentric_ArtilleryMissileIgnite</startSound>
                     </li>
                 </stages>
+            </li>
+        </modExtensions>
+    </ThingDef>
+    <!-- M72 chemlight, dropped by the M72 in flight: falls from the missile and lands as a Flares2 chemlight
+         (orange, the M72's colour). The fall time is driftDistance / speed: 1.5 cells at 3 = 50 ticks. -->
+    <ThingDef ParentName="BaseGrenadeProjectile" MayRequire="aelanna.eccentrictech.flares2">
+        <defName>ETDG_Custom_Projectile_M72_Chemlight</defName>
+        <label>falling chemlight</label>
+        <thingClass>MoreEccentricMissiles.Projectile_FallingLight</thingClass>
+        <graphicData>
+            <texPath>Eccentric/Things/Chemlight_Orange</texPath>
+            <graphicClass>Graphic_Single</graphicClass>
+        </graphicData>
+        <projectile>
+            <damageDef>Stun</damageDef>
+            <damageAmountBase>0</damageAmountBase>
+            <speed>3</speed>
+            <flyOverhead>true</flyOverhead>
+            <arcHeightFactor>0</arcHeightFactor>
+            <shadowSize>0.5</shadowSize>
+        </projectile>
+        <modExtensions>
+            <li Class="MoreEccentricMissiles.ProjectileExtension_FallingLight">
+                <landedThing>EccentricGlowingChemlightOrange</landedThing>
+                <spinRate>-6~6</spinRate>
             </li>
         </modExtensions>
     </ThingDef>

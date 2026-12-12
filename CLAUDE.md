@@ -23,10 +23,12 @@ memories in `~/claude/rimworld/memory/` (index `MEMORY.md`).
   only if Flares2 is active.
 - `1.6/Defs/ThingDefs_Misc/`: `Ordnance.xml` (M71 smoke, M72 flare, M73 heal items), `Projectiles.xml`.
 - `1.6/Defs/Misc/HealGoop.xml`: heal-goop DamageDef, HediffDef (numbing), ThoughtDefs, filth.
-- `Source/`: net472 project for the M73 (`DamageWorker_HealGoop`, `Projectile_HealGoopMissile`), output
-  `1.6/Assemblies/MoreEccentricMissiles.dll` (**committed**; rebuild after every code change). Build:
-  `dotnet build -c Release Source`. Game/Workshop paths default to the Linux Steam library
-  (`-p:RimWorldManaged=...`, `-p:WorkshopDir=...` to override).
+- `Source/`: net472 project for the M73 (`DamageWorker_HealGoop`, `Projectile_HealGoopMissile`) and the M72
+  chemlight trail (`Projectile_FlareDropMissile` drops `Projectile_FallingLight`s in flight; no reference to
+  Flares2's DLL, its defs are looked up by name), output `1.6/Assemblies/MoreEccentricMissiles.dll` (**committed**;
+  rebuild after every code change). Build: `dotnet build -c Release Source`. RimWorld refs come from
+  `Krafs.Rimworld.Ref 1.6.4871` (the local game may be 1.7); the Workshop path defaults to the Linux Steam library
+  (`-p:WorkshopDir=...` to override).
 - `Languages/German (Deutsch)/DefInjected/`: German translation. Keep it in sync when English labels/descriptions change.
   M72 strings live in `Mods/Flares2/Languages/...` (that def only exists with Flares2).
 - `Textures/Eccentric/Things/`: item and projectile textures.

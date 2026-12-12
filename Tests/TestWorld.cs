@@ -23,6 +23,8 @@ namespace MoreEccentricMissiles.Tests
 
         public const string M72OrdnanceName = "ETDG_Custom_Ordnance_M72PGM_Flare";
         public const string M72ProjectileName = "ETDG_Custom_Projectile_M72PGM_Flare";
+        public const string M72ChemlightName = "ETDG_Custom_Projectile_M72_Chemlight";
+        public const string LandedChemlightName = "EccentricGlowingChemlightOrange";
         public const string Flares2 = "Aelanna.EccentricTech.Flares2";
     }
 
@@ -37,13 +39,25 @@ namespace MoreEccentricMissiles.Tests
 
         private readonly List<Thing> spawned = new List<Thing>();
         private readonly List<CellRect> usedRects = new List<CellRect>();
+        private readonly List<IntVec3> roofedCells = new List<IntVec3>();
 
         // ---- Scene ----
 
         /// <summary>A free, unroofed, standable square of <paramref name="size"/> x <paramref name="size"/> cells, cleared of plants, filth and items.</summary>
-        public CellRect Area(int size = 11)
+        public CellRect Area(int size = 11) => Clear(FindFreeRect(size, size));
+
+        /// <summary>A free strip of <paramref name="length"/> (along x) x <paramref name="width"/> cells, like <see cref="Area"/>: room for a long flight.</summary>
+        public CellRect Strip(int length, int width = 5) => Clear(FindFreeRect(length, width));
+
+        /// <summary>Puts a constructed roof on <paramref name="cell"/>; <see cref="Dispose"/> removes it again.</summary>
+        public void Roof(IntVec3 cell)
         {
-            CellRect rect = FindFreeRect(size);
+            Map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+            roofedCells.Add(cell);
+        }
+
+        private CellRect Clear(CellRect rect)
+        {
             usedRects.Add(rect);
             foreach (IntVec3 cell in rect)
             {
@@ -211,7 +225,7 @@ namespace MoreEccentricMissiles.Tests
                     foreach (Thing thing in cell.GetThingList(Map).ToList())
                     {
                         if (thing is Filth || thing is Projectile || thing.def.category == ThingCategory.Mote
-                            || thing.def.defName.Contains("Flare"))
+                            || thing.def.defName.Contains("Flare") || thing.def.defName.Contains("Chemlight"))
                         {
                             thing.Destroy(DestroyMode.Vanish);
                         }
@@ -220,13 +234,18 @@ namespace MoreEccentricMissiles.Tests
             }
             Map.gasGrid.Debug_ClearAll();
             usedRects.Clear();
+            foreach (IntVec3 cell in roofedCells)
+            {
+                Map.roofGrid.SetRoof(cell, null);
+            }
+            roofedCells.Clear();
         }
 
-        private CellRect FindFreeRect(int size)
+        private CellRect FindFreeRect(int sizeX, int sizeZ)
         {
             foreach (IntVec3 corner in Map.AllCells.InRandomOrder())
             {
-                var rect = new CellRect(corner.x, corner.z, size, size);
+                var rect = new CellRect(corner.x, corner.z, sizeX, sizeZ);
                 if (!rect.ExpandedBy(4).InBounds(Map) || usedRects.Any(r => r.ExpandedBy(4).Overlaps(rect)))
                 {
                     continue;
@@ -246,7 +265,7 @@ namespace MoreEccentricMissiles.Tests
                     return rect;
                 }
             }
-            throw new InvalidOperationException($"no free unroofed {size}x{size} area on the test map");
+            throw new InvalidOperationException($"no free unroofed {sizeX}x{sizeZ} area on the test map");
         }
     }
 }

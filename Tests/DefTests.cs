@@ -178,6 +178,18 @@ namespace MoreEccentricMissiles.Tests
             Expect.AreEqual("EccentricGlowingChemlightOrange", falling?.landedThing?.defName, "the chemlight should land as an orange Flares2 chemlight");
 
             Expect.IsTrue(ordnance.costList.Any(c => c.thingDef == ThingDefOf.Chemfuel && c.count == 70), "M72 should cost 70 chemfuel");
+            Expect.IsEmpty(drop.ConfigErrors().ToList(), "the M72 flare drop settings should have no config errors");
+            Expect.IsEmpty(falling.ConfigErrors().ToList(), "the M72 chemlight settings should have no config errors");
+        }
+
+        [Test]
+        public void FlareDropRejectsAProjectileThatCannotFall()
+        {
+            var wrongClass = new ProjectileExtension_FlareDrop { dropProjectile = MEM.M71Projectile };
+            Expect.IsNotEmpty(wrongClass.ConfigErrors().ToList(), "a dropProjectile that is no Projectile_FallingLight should be a config error");
+            Expect.IsFalse(ProjectileExtension_FlareDrop.IsDroppable(MEM.M71Projectile), "the missile should refuse to drop a non-falling projectile");
+            Expect.IsNotEmpty(new ProjectileExtension_FlareDrop().ConfigErrors().ToList(), "a missing dropProjectile should be a config error");
+            Expect.IsNotEmpty(new ProjectileExtension_FallingLight().ConfigErrors().ToList(), "a missing landedThing should be a config error");
         }
     }
 }

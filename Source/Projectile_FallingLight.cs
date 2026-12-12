@@ -16,6 +16,18 @@ namespace MoreEccentricMissiles
 
         /// <summary>Spin while falling, in degrees per tick.</summary>
         public FloatRange spinRate = new FloatRange(-6f, 6f);
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors())
+            {
+                yield return error;
+            }
+            if (landedThing == null)
+            {
+                yield return "landedThing is not set";
+            }
+        }
     }
 
     /// <summary>

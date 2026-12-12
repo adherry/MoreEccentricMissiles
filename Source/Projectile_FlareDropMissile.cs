@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EccentricProjectiles;
 using UnityEngine;
 using Verse;
@@ -23,6 +24,34 @@ namespace MoreEccentricMissiles
 
         /// <summary>How far a dropped light drifts along the flight direction while it falls, in cells.</summary>
         public float driftDistance = 1.5f;
+
+        /// <summary>True if <paramref name="def"/> spawns as a <see cref="Projectile_FallingLight"/>, i.e. can be dropped.</summary>
+        public static bool IsDroppable(ThingDef def) =>
+            def?.thingClass != null && typeof(Projectile_FallingLight).IsAssignableFrom(def.thingClass);
+
+        public override IEnumerable<string> ConfigErrors()
+        {
+            foreach (string error in base.ConfigErrors())
+            {
+                yield return error;
+            }
+            if (dropProjectile == null)
+            {
+                yield return "dropProjectile is not set";
+            }
+            else if (!IsDroppable(dropProjectile))
+            {
+                yield return $"dropProjectile {dropProjectile.defName} has thingClass {dropProjectile.thingClass}, needs {typeof(Projectile_FallingLight).FullName}";
+            }
+            if (dropInterval <= 0f)
+            {
+                yield return $"dropInterval must be > 0 (is {dropInterval})";
+            }
+            if (maxDrops < 0)
+            {
+                yield return $"maxDrops must be >= 0 (is {maxDrops})";
+            }
+        }
     }
 
     /// <summary>
@@ -72,7 +101,7 @@ namespace MoreEccentricMissiles
         private void TryDropLight()
         {
             ProjectileExtension_FlareDrop props = DropProps;
-            if (props?.dropProjectile == null || drops >= props.maxDrops || staging?.stageConfig == null
+            if (!ProjectileExtension_FlareDrop.IsDroppable(props?.dropProjectile) || drops >= props.maxDrops || staging?.stageConfig == null
                 || staging.stageConfig.type == ProjectileStageType.Launch)
             {
                 return;

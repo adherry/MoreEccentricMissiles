@@ -5,11 +5,11 @@ Defense Grid (`Aelanna.EccentricTech.DefenseGrid`, workshop 3066838686); Eccentr
 (`Aelanna.EccentricTech.Flares2`, workshop 2552628275) is optional (M72 only). Public.
 
 Repo: `origin` = GitHub `adherry/MoreEccentricMissiles`, `gitea` = LAN mirror `sven/MoreEccentricMissiles` (push every
-branch to both; PRs on `origin` with `gh pr create`). Two full clones, both with `origin` and `gitea`, either can be
-used for development: `~/claude/rimworld/MoreEccentricMissiles` and the game's Mods-folder clone
-`~/Nextcloud/RimworldMods/MoreEccentricMissiles` (`<GameRoot>/Mods` symlinks to `~/Nextcloud/RimworldMods`, so this is
-the copy the game loads). To test work from the other clone, push the branch and `git switch` it here; never copy files
-over.
+branch to both; PRs on `origin` with `gh pr create`). `~/claude/rimworld/MoreEccentricMissiles` is the only clone.
+While a test is open it is symlinked into the game's Mods folder
+(`ln -sfn ~/claude/rimworld/MoreEccentricMissiles ~/Nextcloud/RimworldMods/MoreEccentricMissiles`; `<GameRoot>/Mods`
+symlinks to `~/Nextcloud/RimworldMods`), so the game loads this working tree as-is. Remove the link
+(`rm ~/Nextcloud/RimworldMods/MoreEccentricMissiles`) once no test is open (memory `mod-dev-layout`).
 
 **Tooling and workspace rules for all RimWorld modding live in `~/claude/rimworld/`**: read
 `~/claude/rimworld/CLAUDE.md` (layout, tools, mod repo rules), and use its `tools/` (`rwtest`, `devtools`,
@@ -51,5 +51,5 @@ python3 ~/claude/rimworld/tools/rwtest/rwtest.py adherry.very.eccentric.missiles
     --with Aelanna.EccentricTech.Flares2          # --with only needed for the M72 tests
 ```
 
-rwtest loads the mod from the Nextcloud clone, so switch that clone to the tested branch first (RimWorld closed, Steam
-running). Results go to `Test.log`.
+rwtest loads the mod through the Mods-folder link, so create the link and check out the tested branch first (RimWorld
+closed, Steam running). A rebuild changes the committed DLL's bytes; `git checkout` it afterwards if the code is unchanged. Results go to `Test.log`.

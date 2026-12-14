@@ -53,8 +53,8 @@ namespace MoreEccentricMissiles.Tests
             foreach (Hediff_Injury injury in injuries)
             {
                 float quality = TestWorld.TendQuality(injury);
-                Expect.IsTrue(quality >= 0.15f - 0.0001f && quality <= 0.8f + 0.0001f,
-                    $"tend quality {quality} should be within 0.15~0.8 (0.4~0.8 +- vanilla's 0.25 noise, capped at 0.8)");
+                Expect.InRange(quality, 0.15f - 0.0001f, 0.8f + 0.0001f,
+                    "tend quality (0.4~0.8 +- vanilla's 0.25 noise, capped at 0.8)");
             }
         }
 

@@ -171,8 +171,7 @@ namespace MoreEccentricMissiles.Tests
 
             List<Thing> lights = strip.ExpandedBy(3).ClipInsideMap(world.Map).Cells
                 .SelectMany(c => c.GetThingList(world.Map)).Where(t => t.def == landedDef).ToList();
-            Expect.GreaterThanOrEqualTo(missile.Drops, 3, "a 46-cell flight should drop at least 3 chemlights");
-            Expect.LessThanOrEqualTo(missile.Drops, 5, "a 46-cell flight should drop at most 5 chemlights (every 8 cells)");
+            Expect.InRange(missile.Drops, 3, 5, "a 46-cell flight should drop 3 to 5 chemlights (every 8 cells)");
             Expect.AreEqual(missile.Drops, lights.Count, "every dropped chemlight should land and glow");
             Expect.All(lights, l => l.Position.DistanceTo(target) >= drop.stopDistance - drop.driftDistance - 1.5f,
                 "no chemlight should land in the part the sky flare lights");

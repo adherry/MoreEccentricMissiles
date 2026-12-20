@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-    <!-- Heal-goop explosion: tends all wounds of non-mechanoid pawns, see DamageWorker_HealGoop -->
+    <!-- Heal-goop explosion: tends all wounds of organic pawns, see DamageWorker_HealGoop -->
     <DamageDef>
         <defName>ETDG_Custom_HealGoop</defName>
         <label>heal-goop</label>

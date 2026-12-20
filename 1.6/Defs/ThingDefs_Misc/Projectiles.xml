@@ -67,16 +67,17 @@
                 <dropProjectile>ETDG_Custom_Projectile_M72_Chemlight</dropProjectile>
                 <dropInterval>8</dropInterval>
                 <stopDistance>12</stopDistance>
-                <maxDrops>30</maxDrops>
+                <!-- 5 of the 30 lights are always left for the burst -->
+                <maxDrops>25</maxDrops>
                 <driftDistance>1.5</driftDistance>
-                <!-- burst at the target: at most burstMaxLights chemlights, minus every one dropped on the way (the farthest
-                     go first): one right below, a near ring, a few scattered and a far ring -->
+                <!-- burst at the target: throws what is left of the burstMaxLights chemlights it carries (the farthest are
+                     missing first): one right below, a near ring, a few scattered and a far ring -->
                 <burstProjectile>ETDG_Custom_Projectile_M72_ChemlightBurst</burstProjectile>
-                <burstMaxLights>25</burstMaxLights>
+                <burstMaxLights>30</burstMaxLights>
                 <burstNearCount>6</burstNearCount>
                 <burstNearRadius>5</burstNearRadius>
-                <burstScatterCount>6</burstScatterCount>
-                <burstFarCount>12</burstFarCount>
+                <burstScatterCount>8</burstScatterCount>
+                <burstFarCount>15</burstFarCount>
                 <burstFarRadius>30</burstFarRadius>
             </li>
             <li Class="EccentricProjectiles.ModExtension_ProjectileEffects">

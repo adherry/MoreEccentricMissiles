@@ -20,8 +20,8 @@ namespace MoreEccentricMissiles
         /// <summary>No drops closer than this to the target (the burst there lights that part).</summary>
         public float stopDistance = 12f;
 
-        /// <summary>At most this many lights per missile.</summary>
-        public int maxDrops = 30;
+        /// <summary>At most this many lights dropped in flight. The rest up to <see cref="burstMaxLights"/> is reserved for the burst.</summary>
+        public int maxDrops = 25;
 
         /// <summary>How far a dropped light drifts along the flight direction while it falls, in cells.</summary>
         public float driftDistance = 1.5f;
@@ -36,8 +36,8 @@ namespace MoreEccentricMissiles
         /// </summary>
         public ThingDef burstProjectile;
 
-        /// <summary>The burst never makes more lights than this, minus every light the missile already dropped on its way.</summary>
-        public int burstMaxLights = 25;
+        /// <summary>All lights the missile carries. The burst throws the ones it did not drop on its way.</summary>
+        public int burstMaxLights = 30;
 
         /// <summary>Near ring: lights close around the target, lighting the main area.</summary>
         public int burstNearCount = 6;
@@ -46,13 +46,13 @@ namespace MoreEccentricMissiles
         public float burstNearRadius = 5f;
 
         /// <summary>Far ring: lights thrown out to <see cref="burstFarRadius"/>.</summary>
-        public int burstFarCount = 12;
+        public int burstFarCount = 15;
 
         /// <summary>Radius of the far ring in cells.</summary>
         public float burstFarRadius = 30f;
 
         /// <summary>Lights scattered at random between the near ring and the far ring.</summary>
-        public int burstScatterCount = 6;
+        public int burstScatterCount = 8;
 
         /// <summary>How far a ring light may stray from its ring's radius, as a fraction of the radius.</summary>
         public float burstRadialJitter = 0.15f;
@@ -136,6 +136,10 @@ namespace MoreEccentricMissiles
             {
                 yield return $"maxDrops must be >= 0 (is {maxDrops})";
             }
+            if (burstProjectile != null && maxDrops >= burstMaxLights)
+            {
+                yield return $"maxDrops ({maxDrops}) must be smaller than burstMaxLights ({burstMaxLights}), or a long flight leaves nothing for the burst";
+            }
         }
     }
 
@@ -197,6 +201,13 @@ namespace MoreEccentricMissiles
             {
                 TryDropLight();
             }
+        }
+
+        protected override void ImpactSomething()
+        {
+            // It bursts in the air, above any roof. Vanilla would collapse a thin roof onto whoever is below, and swallow the
+            // missile without a burst under a thick one.
+            Impact(null);
         }
 
         protected override void Impact(Thing hitThing, bool blockedByShield = false)

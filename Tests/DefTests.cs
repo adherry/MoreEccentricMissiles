@@ -200,8 +200,9 @@ namespace MoreEccentricMissiles.Tests
                 "burst lights should land as orange chemlights, like the trail");
             Expect.GreaterThan(burst.projectile.speed, MEM.M72Chemlight.projectile.speed, "the burst throws farther, so it should fall faster than the trail light");
             Expect.IsEmpty(drop.ConfigErrors().ToList(), "the M72 flare drop settings should have no config errors");
-            Expect.AreEqual(25, drop.burstMaxLights, "the M72 should make at most 25 chemlights in all");
-            Expect.AreEqual(25, 1 + drop.burstNearCount + drop.burstScatterCount + drop.burstFarCount, "the layout should add up to the maximum");
+            Expect.AreEqual(30, drop.burstMaxLights, "the M72 should carry 30 chemlights in all");
+            Expect.AreEqual(25, drop.maxDrops, "the M72 should drop at most 25 in flight and keep 5 for the burst");
+            Expect.AreEqual(30, 1 + drop.burstNearCount + drop.burstScatterCount + drop.burstFarCount, "the layout should add up to the maximum");
         }
 
         [Test]
@@ -210,8 +211,8 @@ namespace MoreEccentricMissiles.Tests
             var drop = new ProjectileExtension_FlareDrop();
             for (int run = 0; run < 20; run++)
             {
-                var offsets = drop.BurstOffsets(25);
-                Expect.AreEqual(25, offsets.Count, "one below, near ring, scatter and far ring");
+                var offsets = drop.BurstOffsets(30);
+                Expect.AreEqual(30, offsets.Count, "one below, near ring, scatter and far ring");
                 Expect.AreApproximatelyEqual(0f, offsets[0].distance, "the closest light lands right below the burst");
                 for (int i = 1; i < offsets.Count; i++)
                 {
@@ -220,7 +221,7 @@ namespace MoreEccentricMissiles.Tests
                 float nearMax = drop.burstNearRadius * (1f + drop.burstRadialJitter) + 0.01f;
                 Expect.All(offsets.Skip(1).Take(drop.burstNearCount), o => o.distance <= nearMax, "the next lights should be the near ring");
                 float farMin = drop.burstFarRadius * (1f - drop.burstRadialJitter) - 0.01f;
-                var far = offsets.Skip(25 - drop.burstFarCount).Select(o => o.distance).ToList();
+                var far = offsets.Skip(30 - drop.burstFarCount).Select(o => o.distance).ToList();
                 Expect.GreaterThanOrEqualTo(far.Min(), farMin, "the farthest lights should be the far ring");
                 Expect.GreaterThan(far.Max() - far.Min(), 1f, "the far ring should not be a perfect circle");
             }
@@ -235,8 +236,8 @@ namespace MoreEccentricMissiles.Tests
             var one = drop.BurstOffsets(1);
             Expect.AreEqual(1, one.Count, "budget 1");
             Expect.AreApproximatelyEqual(0f, one[0].distance, "the last light left is the one right below");
-            Expect.AreEqual(25, drop.BurstOffsets(99).Count, "never more than the maximum");
-            for (int budget = 1; budget <= 25; budget += 4)
+            Expect.AreEqual(30, drop.BurstOffsets(99).Count, "never more than the maximum");
+            for (int budget = 1; budget <= 30; budget += 4)
             {
                 var offsets = drop.BurstOffsets(budget);
                 Expect.AreEqual(budget, offsets.Count, "the budget is the number of lights");
@@ -255,6 +256,8 @@ namespace MoreEccentricMissiles.Tests
             Expect.IsNotEmpty(wrongClass.ConfigErrors().ToList(), "a dropProjectile that is no Projectile_FallingLight should be a config error");
             Expect.IsFalse(ProjectileExtension_FlareDrop.IsDroppable(MEM.M71Projectile), "the missile should refuse to drop a non-falling projectile");
             Expect.IsNotEmpty(new ProjectileExtension_FlareDrop().ConfigErrors().ToList(), "a missing dropProjectile should be a config error");
+            var noReserve = new ProjectileExtension_FlareDrop { dropProjectile = MEM.M71Projectile, burstProjectile = MEM.M71Projectile, maxDrops = 30 };
+            Expect.IsTrue(noReserve.ConfigErrors().Any(e => e.StartsWith("maxDrops")), "a trail that can use up every light should be a config error");
             Expect.IsNotEmpty(new ProjectileExtension_FallingLight().ConfigErrors().ToList(), "a missing landedThing should be a config error");
         }
     }

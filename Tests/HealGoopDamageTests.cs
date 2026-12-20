@@ -197,6 +197,18 @@ namespace MoreEccentricMissiles.Tests
         }
 
         [Test]
+        [LoadIfModsActive("Ludeon.RimWorld.Odyssey")]
+        public void IgnoresDrones()
+        {
+            Pawn drone = world.Mech(world.Area(3).CenterCell, "Drone_Hunter");
+            Expect.IsFalse(drone.RaceProps.IsMechanoid, "precondition: a drone is not a mechanoid");
+
+            TestWorld.Goop(drone);
+
+            Expect.IsNull(drone.health.hediffSet.GetFirstHediffOfDef(MEM.Numbing), "drones should not get the numbing hediff");
+        }
+
+        [Test]
         public void IgnoresDeadPawns()
         {
             Pawn pawn = Colonist();

@@ -6,9 +6,9 @@ Adds three new missile types for the [Eccentric Tech - Defense Grid](https://ste
 
 Lays a large smoke screen at the target. Handy for covering an approach or shielding your static defences.
 
-## M72 PGM (Flare)
+## M72 PGM (Illuminator)
 
-Drops a chemlight every few tiles along its flight and a flare at the target, leaving a trail of light from your base to the destination. Great for lighting the way to a Noctolith. Needs [Eccentric Extras - Flares](https://steamcommunity.com/sharedfiles/filedetails/?id=2552628275).
+Drops a chemlight every few tiles along its flight, leaving a trail of light from your base to the destination. At the target it bursts in the air with a harmless shockwave and showers the site with the chemlights it has left: one right below, a ring close around it and a few thrown far. It carries 25 in all, and every one dropped on the way is missing from the burst, so a short shot lights a big area and a long shot leaves a trail. Great for lighting the way to a Noctolith. Needs [Eccentric Extras - Flares](https://steamcommunity.com/sharedfiles/filedetails/?id=2552628275).
 
 ## M73 PGM (Heal)
 

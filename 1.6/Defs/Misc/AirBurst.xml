@@ -1,0 +1,32 @@
+<Defs>
+    <!-- The M72's air burst: an explosion that only looks like one. No damage, nothing hurt, no fire put out. -->
+    <DamageDef MayRequire="aelanna.eccentrictech.flares2">
+        <defName>ETDG_Custom_AirBurst</defName>
+        <label>air burst</label>
+        <canInterruptJobs>false</canInterruptJobs>
+        <makesBlood>false</makesBlood>
+        <defaultDamage>0</defaultDamage>
+        <harmsHealth>false</harmsHealth>
+        <explosionColorCenter>(255, 225, 170)</explosionColorCenter>
+        <explosionColorEdge>(255, 190, 110, 40)</explosionColorEdge>
+        <combatLogRules>Damage_Smoke</combatLogRules>
+    </DamageDef>
+
+    <!-- The burst's bang: the vanilla mortar blast, higher pitched and quieter, so it sounds like a charge going off in the air -->
+    <SoundDef MayRequire="aelanna.eccentrictech.flares2">
+        <defName>ETDG_Custom_AirBurst</defName>
+        <context>MapOnly</context>
+        <maxSimultaneous>1</maxSimultaneous>
+        <subSounds>
+            <li>
+                <grains>
+                    <li Class="AudioGrain_Folder">
+                        <clipFolderPath>Weapon/Artillery/Mortar_Explode_Dry</clipFolderPath>
+                    </li>
+                </grains>
+                <volumeRange>70~70</volumeRange>
+                <pitchRange>1.1~1.4</pitchRange>
+            </li>
+        </subSounds>
+    </SoundDef>
+</Defs>

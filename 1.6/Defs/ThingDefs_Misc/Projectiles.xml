@@ -45,29 +45,39 @@
             </li>
         </modExtensions>
     </ThingDef>
-    <!-- M72 PGM (Flare) -->
+    <!-- M72 PGM (Illuminator) -->
     <ThingDef ParentName="EccentricDefenseGrid_BaseArtilleryProjectile" MayRequire="aelanna.eccentrictech.flares2">
         <defName>ETDG_Custom_Projectile_M72PGM_Flare</defName>
-        <label>M72 precision guided flare</label>
+        <label>M72 precision guided illuminator</label>
         <thingClass>MoreEccentricMissiles.Projectile_FlareDropMissile</thingClass>
         <graphicData>
             <texPath>Eccentric/Things/Projectiles/Projectile_M72_Flare</texPath>
         </graphicData>
         <projectile>
-            <damageDef>Smoke</damageDef>
+            <!-- a harmless pop in the air: a shockwave and nothing else -->
+            <damageDef>ETDG_Custom_AirBurst</damageDef>
             <speed>40</speed>
+            <explosionRadius>3.5</explosionRadius>
             <flyOverhead>true</flyOverhead>
-            <preExplosionSpawnThingDef>EccentricSkyFlareMortar</preExplosionSpawnThingDef>
-            <soundExplode>Eccentric_FlareIgnite</soundExplode>
+            <soundExplode>ETDG_Custom_AirBurst</soundExplode>
         </projectile>
         <modExtensions>
-            <!-- chemlight trail: one every 8 cells, none in the last 12 cells (the sky flare lights those) -->
+            <!-- chemlight trail: one every 8 cells, none in the last 12 cells (the burst lights those) -->
             <li Class="MoreEccentricMissiles.ProjectileExtension_FlareDrop">
                 <dropProjectile>ETDG_Custom_Projectile_M72_Chemlight</dropProjectile>
                 <dropInterval>8</dropInterval>
                 <stopDistance>12</stopDistance>
                 <maxDrops>30</maxDrops>
                 <driftDistance>1.5</driftDistance>
+                <!-- burst at the target: at most burstMaxLights chemlights, minus every one dropped on the way (the farthest
+                     go first): one right below, a near ring, a few scattered and a far ring -->
+                <burstProjectile>ETDG_Custom_Projectile_M72_ChemlightBurst</burstProjectile>
+                <burstMaxLights>25</burstMaxLights>
+                <burstNearCount>6</burstNearCount>
+                <burstNearRadius>5</burstNearRadius>
+                <burstScatterCount>6</burstScatterCount>
+                <burstFarCount>12</burstFarCount>
+                <burstFarRadius>30</burstFarRadius>
             </li>
             <li Class="EccentricProjectiles.ModExtension_ProjectileEffects">
                 <effects>
@@ -102,7 +112,7 @@
     </ThingDef>
     <!-- M72 chemlight, dropped by the M72 in flight: falls from the missile and lands as a Flares2 chemlight
          (orange, the M72's colour). The fall time is driftDistance / speed: 1.5 cells at 3 = 50 ticks. -->
-    <ThingDef ParentName="BaseGrenadeProjectile" MayRequire="aelanna.eccentrictech.flares2">
+    <ThingDef ParentName="BaseGrenadeProjectile" Name="ETDG_Custom_Projectile_M72_Chemlight" MayRequire="aelanna.eccentrictech.flares2">
         <defName>ETDG_Custom_Projectile_M72_Chemlight</defName>
         <label>falling chemlight</label>
         <thingClass>MoreEccentricMissiles.Projectile_FallingLight</thingClass>
@@ -124,6 +134,15 @@
                 <spinRate>-6~6</spinRate>
             </li>
         </modExtensions>
+    </ThingDef>
+    <!-- Chemlight thrown by the M72's burst at the target: like the trail chemlight, but flies faster, because it covers
+         up to 30 cells (fall time = distance / speed: 30 cells at 14 = about 130 ticks) -->
+    <ThingDef ParentName="ETDG_Custom_Projectile_M72_Chemlight" MayRequire="aelanna.eccentrictech.flares2">
+        <defName>ETDG_Custom_Projectile_M72_ChemlightBurst</defName>
+        <label>scattered chemlight</label>
+        <projectile>
+            <speed>14</speed>
+        </projectile>
     </ThingDef>
     <!-- M73 PGM (Heal), flight characteristics copied from the M48 PGM (HEAT) -->
     <ThingDef ParentName="EccentricDefenseGrid_BaseArtilleryProjectile">

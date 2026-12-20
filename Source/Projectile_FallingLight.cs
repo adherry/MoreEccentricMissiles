@@ -50,12 +50,14 @@ namespace MoreEccentricMissiles
 
         private float spinRate;
 
+        private int fallTicks;
+
         /// <summary>The drawn height above the ground right now: <see cref="StartHeight"/> at the drop, 0 on landing.</summary>
         public float CurrentHeight
         {
             get
             {
-                float fallen = DistanceCoveredFraction;
+                float fallen = FallenFraction;
                 return startHeight * (1f - fallen * fallen);
             }
         }
@@ -64,21 +66,28 @@ namespace MoreEccentricMissiles
 
         private ProjectileExtension_FallingLight Props => props ?? (props = def.GetModExtension<ProjectileExtension_FallingLight>());
 
-        private float CurrentAngle => startAngle + spinRate * (StartingTicksToImpact - ticksToImpact);
+        /// <summary>How far through the fall the light is, 0 to 1. Not the vanilla fraction, which assumes the def's speed sets the fall time.</summary>
+        private float FallenFraction => fallTicks > 0 ? Mathf.Clamp01(1f - ticksToImpact / (float)fallTicks) : DistanceCoveredFraction;
+
+        public override Vector3 ExactPosition =>
+            (origin + (destination - origin) * FallenFraction).Yto0() + Vector3.up * def.Altitude;
+
+        private float CurrentAngle => startAngle + spinRate * ((fallTicks > 0 ? fallTicks : StartingTicksToImpact) - ticksToImpact);
 
         /// <summary>
         /// Drops the light from <paramref name="from"/> (a ground position) at <paramref name="height"/>; it lands on
         /// <paramref name="to"/>. The fall takes as long as the drift from <paramref name="from"/> to <paramref name="to"/>
-        /// at the def's speed.
+        /// at the def's speed, but at least <paramref name="minTicks"/>.
         /// </summary>
-        public void Drop(Thing launcher, Vector3 from, Vector3 to, float height)
+        public void Drop(Thing launcher, Vector3 from, Vector3 to, float height, int minTicks = 1)
         {
             from = from.Yto0();
             to = to.Yto0();
             Launch(launcher, from, to.ToIntVec3(), to.ToIntVec3(), ProjectileHitFlags.None);
             // Launch aims at the cell centre with a random offset; land exactly where the drift ends instead.
             destination = to;
-            ticksToImpact = Mathf.Max(1, Mathf.CeilToInt(StartingTicksToImpact));
+            ticksToImpact = Mathf.Max(Mathf.Max(1, minTicks), Mathf.CeilToInt(StartingTicksToImpact));
+            fallTicks = ticksToImpact;
             lifetime = ticksToImpact;
             startHeight = Mathf.Max(0f, height);
             startAngle = Rand.Range(0f, 360f);
@@ -91,6 +100,7 @@ namespace MoreEccentricMissiles
             Scribe_Values.Look(ref startHeight, "startHeight");
             Scribe_Values.Look(ref startAngle, "startAngle");
             Scribe_Values.Look(ref spinRate, "spinRate");
+            Scribe_Values.Look(ref fallTicks, "fallTicks");
         }
 
         protected override void ImpactSomething()

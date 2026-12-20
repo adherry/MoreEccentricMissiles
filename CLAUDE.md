@@ -19,6 +19,7 @@ memories in `~/claude/rimworld/memory/` (index `MEMORY.md`).
 ## Layout
 
 - `About/`: `About.xml` (supports 1.6 + 1.7), `ModIcon.png`, `Preview.png`, `PublishedFileId.txt`.
+- `Previews/`: the 2nd and 3rd Workshop preview images (`Preview2/3.png`, upload by hand; `About/Preview.png` is the 1st). All 1280x720, under 1 MB.
 - `LoadFolders.xml`: 1.6 and 1.7 both load `/` + `1.6` (1.6 assemblies run unchanged on 1.7), plus `Mods/Flares2`
   only if Flares2 is active.
 - `1.6/Defs/ThingDefs_Misc/`: `Ordnance.xml` (M71 smoke, M72 flare, M73 heal items), `Projectiles.xml`.

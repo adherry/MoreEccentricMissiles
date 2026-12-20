@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using EccentricProjectiles;
+using RimWorld;
 using UnityEngine;
 using Verse;
 
@@ -196,7 +197,41 @@ namespace MoreEccentricMissiles
             base.Impact(hitThing, blockedByShield);
             if (!blockedByShield && map != null && props?.burstProjectile != null)
             {
+                AirBurstEffects(map, centre, props.burstHeight);
                 Burst(props, map, centre, launcherThing);
+            }
+        }
+
+        /// <summary>
+        /// The visible bang, at the height the lights are thrown from: a bright flash, a distortion shockwave, a few glowing puffs,
+        /// sparks and smoke. Purely visual.
+        /// </summary>
+        private static void AirBurstEffects(Map map, Vector3 centre, float height)
+        {
+            Vector3 air = centre + new Vector3(0f, 0f, height);
+            FleckMaker.Static(air, map, FleckDefOf.ExplosionFlash, 16f);
+            StaticFleck(air, map, "PlainFlash", 9f);
+            StaticFleck(air, map, "ShockwaveFast", 1f);
+            for (int i = 0; i < 4; i++)
+            {
+                FleckMaker.ThrowFireGlow(air + Gen.RandomHorizontalVector(1.2f), map, 2.5f);
+            }
+            for (int i = 0; i < 24; i++)
+            {
+                FleckMaker.ThrowMicroSparks(air + Gen.RandomHorizontalVector(1.5f), map);
+            }
+            for (int i = 0; i < 6; i++)
+            {
+                FleckMaker.ThrowSmoke(air + Gen.RandomHorizontalVector(2f), map, 2.2f);
+            }
+        }
+
+        private static void StaticFleck(Vector3 position, Map map, string defName, float scale)
+        {
+            FleckDef fleck = DefDatabase<FleckDef>.GetNamedSilentFail(defName);
+            if (fleck != null)
+            {
+                FleckMaker.Static(position, map, fleck, scale);
             }
         }
 

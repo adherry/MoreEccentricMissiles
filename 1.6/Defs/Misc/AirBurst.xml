@@ -11,4 +11,22 @@
         <explosionColorEdge>(255, 190, 110, 40)</explosionColorEdge>
         <combatLogRules>Damage_Smoke</combatLogRules>
     </DamageDef>
+
+    <!-- The burst's bang: the vanilla mortar blast, higher pitched and quieter, so it sounds like a charge going off in the air -->
+    <SoundDef MayRequire="aelanna.eccentrictech.flares2">
+        <defName>ETDG_Custom_AirBurst</defName>
+        <context>MapOnly</context>
+        <maxSimultaneous>1</maxSimultaneous>
+        <subSounds>
+            <li>
+                <grains>
+                    <li Class="AudioGrain_Folder">
+                        <clipFolderPath>Weapon/Artillery/Mortar_Explode_Dry</clipFolderPath>
+                    </li>
+                </grains>
+                <volumeRange>70~70</volumeRange>
+                <pitchRange>1.1~1.4</pitchRange>
+            </li>
+        </subSounds>
+    </SoundDef>
 </Defs>

@@ -59,7 +59,7 @@
             <speed>40</speed>
             <explosionRadius>3.5</explosionRadius>
             <flyOverhead>true</flyOverhead>
-            <soundExplode>Eccentric_FlareIgnite</soundExplode>
+            <soundExplode>ETDG_Custom_AirBurst</soundExplode>
         </projectile>
         <modExtensions>
             <!-- chemlight trail: one every 8 cells, none in the last 12 cells (the burst lights those) -->

@@ -54,22 +54,30 @@
             <texPath>Eccentric/Things/Projectiles/Projectile_M72_Flare</texPath>
         </graphicData>
         <projectile>
-            <damageDef>Smoke</damageDef>
+            <!-- a harmless pop in the air: a shockwave and nothing else -->
+            <damageDef>ETDG_Custom_AirBurst</damageDef>
             <speed>40</speed>
+            <explosionRadius>3.5</explosionRadius>
             <flyOverhead>true</flyOverhead>
-            <preExplosionSpawnThingDef>EccentricSkyFlareMortar</preExplosionSpawnThingDef>
             <soundExplode>Eccentric_FlareIgnite</soundExplode>
         </projectile>
         <modExtensions>
-            <!-- chemlight trail: one every 8 cells, none in the last 12 cells (the sky flare lights those) -->
+            <!-- chemlight trail: one every 8 cells, none in the last 12 cells (the burst lights those) -->
             <li Class="MoreEccentricMissiles.ProjectileExtension_FlareDrop">
                 <dropProjectile>ETDG_Custom_Projectile_M72_Chemlight</dropProjectile>
                 <dropInterval>8</dropInterval>
                 <stopDistance>12</stopDistance>
                 <maxDrops>30</maxDrops>
                 <driftDistance>1.5</driftDistance>
-                <!-- burst at the target: lights thrown around it on a ring of 1.5x the sky flare's glow radius -->
+                <!-- burst at the target: at most burstMaxLights chemlights, minus every one dropped on the way (the farthest
+                     go first): one right below, a near ring, a few scattered and a far ring -->
                 <burstProjectile>ETDG_Custom_Projectile_M72_ChemlightBurst</burstProjectile>
+                <burstMaxLights>25</burstMaxLights>
+                <burstNearCount>6</burstNearCount>
+                <burstNearRadius>5</burstNearRadius>
+                <burstScatterCount>6</burstScatterCount>
+                <burstFarCount>12</burstFarCount>
+                <burstFarRadius>30</burstFarRadius>
             </li>
             <li Class="EccentricProjectiles.ModExtension_ProjectileEffects">
                 <effects>

@@ -11,9 +11,9 @@ This missile creates a large smoke screen at the destination. Good to approach o
 
 ## M72 PGM (Illuminator) req. Eccentric Extras: Flare
 
-This missile drops a chemlight every few tiles along its flight path and creates a flare at the destination, so a long shot leaves a trail of light from your base to the target. Good if you want a light trail to a destination like a Noctolith.
+This missile drops a chemlight every few tiles along its flight path, so a long shot leaves a trail of light from your base to the target. Good if you want a light trail to a destination like a Noctolith.
 
-At the target it also bursts in the air and scatters chemlights around the site: mostly on a ring 1.5 times as wide as the flare's light, with a few inside it. The chemlights keep glowing after the flare has burned out.
+At the target it bursts in the air with a harmless shockwave (it hurts nothing) and showers the site with the chemlights it has left: one lands right below, a ring of them close around it, and the rest are thrown far, a few scattered and the others on a wide ring about 30 tiles out. It carries 25 chemlights in all, and every one dropped on the way is missing from the burst, the farthest ones first. So a short shot lights a big area, and a long shot leaves a trail and a small lit spot.
 
 - Cost: 50 steel, 70 chemfuel, 2 components
 - Requires: Eccentric Extras - Flares to be active
@@ -47,7 +47,7 @@ This writes `1.6/Assemblies/MoreEccentricMissiles.dll`. RimWorld 1.7 loads the s
 
 # Tests
 
-`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 flare and its chemlight trail).
+`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 air burst and its chemlight trail).
 
 ```
 dotnet build -c Release Tests/MoreEccentricMissiles.Tests.csproj

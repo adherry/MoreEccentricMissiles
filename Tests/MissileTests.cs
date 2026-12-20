@@ -137,19 +137,33 @@ namespace MoreEccentricMissiles.Tests
 
         [Test]
         [LoadIfModsActive(MEM.Flares2)]
-        public IEnumerator M72FlightLightsAFlare()
+        public IEnumerator M72FlightBurstsWithoutHarm()
         {
-            CellRect area = world.Area(15);
+            CellRect area = world.Area(11);
             IntVec3 target = area.CenterCell;
             ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
-            ThingDef flare = projectile.projectile.preExplosionSpawnThingDef;
-            int flaresBefore = world.Map.listerThings.ThingsOfDef(flare).Count;
-            Projectile missile = world.Launch(projectile, area.Corners.First(), target);
+            ThingDef landedDef = DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName);
+            Pawn colonist = world.Colonist(Offset(target, 1));
+            Expect.IsNull(projectile.projectile.preExplosionSpawnThingDef, "the M72 has no flare");
+            Projectile missile = world.Launch(projectile, Offset(target, -8), target);
 
             yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
-            yield return new WaitTicks(2);
+            yield return new WaitUntilTimeout(() => !world.AnyExplosionRunning, ExplosionTimeout);
+            ThingDef burst = projectile.GetModExtension<ProjectileExtension_FlareDrop>().burstProjectile;
+            yield return new WaitUntilTimeout(() => world.Map.listerThings.ThingsOfDef(burst).Count == 0, FallTimeout);
 
-            Expect.GreaterThan(world.Map.listerThings.ThingsOfDef(flare).Count, flaresBefore, "the M72 should spawn a sky flare");
+            try
+            {
+                Expect.IsEmpty(colonist.health.hediffSet.hediffs, "the shockwave should not hurt a pawn standing next to it");
+                Expect.IsFalse(colonist.Dead || colonist.Downed, "the pawn should be fine");
+            }
+            finally
+            {
+                foreach (Thing light in world.Map.listerThings.ThingsOfDef(landedDef).Where(t => t.Position.DistanceTo(target) < 45f).ToList())
+                {
+                    light.Destroy(DestroyMode.Vanish);
+                }
+            }
         }
 
         [Test]
@@ -192,45 +206,73 @@ namespace MoreEccentricMissiles.Tests
             {
                 Expect.GreaterThanOrEqualTo(xs[i] - xs[i - 1], (int)drop.dropInterval - 2, "chemlights should be spread along the path");
             }
-            Expect.GreaterThan(world.Map.listerThings.ThingsOfDef(projectile.projectile.preExplosionSpawnThingDef).Count, 0,
-                "the M72 should still spawn its sky flare at the target");
         }
 
         [Test]
         [LoadIfModsActive(MEM.Flares2)]
-        public IEnumerator M72BurstScattersChemlightsAroundTheTarget()
+        public IEnumerator M72BurstLightsTheTargetThenThrowsFar()
         {
             CellRect area = world.Area(11);
             IntVec3 target = area.CenterCell;
             ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
             ProjectileExtension_FlareDrop drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
             ThingDef landedDef = DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName);
-            float radius = Projectile_FlareDropMissile.BurstRadius(drop, projectile.projectile.preExplosionSpawnThingDef);
-            // Short flight: it is too short for any trail light (none within the last stopDistance cells).
+            // Short flight: too short for any trail light (none within the last stopDistance cells), so the burst has all 25.
             IntVec3 from = Offset(target, -(int)drop.stopDistance + 2);
             var missile = world.Launch(projectile, from, target) as Projectile_FlareDropMissile;
             Expect.IsNotNull(missile, "the M72 projectile should spawn as Projectile_FlareDropMissile");
             Expect.AreEqual(0, missile.BurstLights, "nothing is thrown before the missile arrives");
 
             yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
+            Expect.AreEqual(0, missile.Drops, "the short flight should drop no trail light");
             // Cells that are roofed, impassable or off the map get no light, so on a real map a few can be missing.
-            Expect.InRange(missile.BurstLights, 8, drop.burstRingCount + drop.burstInnerCount,
+            Expect.InRange(missile.BurstLights, 8, drop.burstMaxLights,
                 $"the burst should throw its lights (threw {missile.BurstLights}, map {world.Map.Size})");
             yield return new WaitUntilTimeout(() => world.Map.listerThings.ThingsOfDef(drop.burstProjectile).Count == 0, FallTimeout);
 
-            List<Thing> lights = world.Map.listerThings.ThingsOfDef(landedDef).Where(t => t.Position.DistanceTo(target) < radius * 1.3f).ToList();
+            List<Thing> lights = world.Map.listerThings.ThingsOfDef(landedDef).Where(t => t.Position.DistanceTo(target) < drop.burstFarRadius * 1.3f).ToList();
             try
             {
-                Expect.GreaterThan(missile.BurstLights, 0, "at least some lights should have been thrown");
                 Expect.GreaterThanOrEqualTo(lights.Count, missile.BurstLights / 2, "most thrown chemlights should land and glow (covered cells swallow some)");
-                int inside = lights.Count(l => l.Position.DistanceTo(target) < radius * 0.8f);
-                int outside = lights.Count(l => l.Position.DistanceTo(target) >= radius * 0.8f);
-                Expect.GreaterThan(outside, inside, "most of the burst should sit around the outer ring");
-                Expect.All(lights, l => l.Position.DistanceTo(target) <= radius * (1f + drop.burstRadialJitter) + 1.5f, "no chemlight should land beyond the ring");
+                float nearMax = drop.burstNearRadius * (1f + drop.burstRadialJitter) + 1.5f;
+                Expect.IsTrue(lights.Any(l => l.Position.DistanceTo(target) <= 1.5f), "one chemlight should land right below the burst");
+                Expect.GreaterThanOrEqualTo(lights.Count(l => l.Position.DistanceTo(target) <= nearMax), 4, "the target should be lit by a ring of chemlights");
+                Expect.GreaterThanOrEqualTo(lights.Count(l => l.Position.DistanceTo(target) > drop.burstFarRadius * 0.6f), 5, "some chemlights should be thrown far");
+                Expect.All(lights, l => l.Position.DistanceTo(target) <= drop.burstFarRadius * (1f + drop.burstRadialJitter) + 1.5f, "no chemlight should land beyond the far ring");
             }
             finally
             {
                 foreach (Thing light in lights)
+                {
+                    light.Destroy(DestroyMode.Vanish);
+                }
+            }
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator M72BurstShrinksByEveryLightDroppedOnTheWay()
+        {
+            CellRect strip = world.Strip(46);
+            IntVec3 from = new IntVec3(strip.minX, 0, strip.CenterCell.z);
+            IntVec3 target = new IntVec3(strip.maxX, 0, strip.CenterCell.z);
+            ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
+            ProjectileExtension_FlareDrop drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
+            ThingDef landedDef = DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName);
+            var missile = world.Launch(projectile, from, target) as Projectile_FlareDropMissile;
+
+            yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
+            yield return new WaitUntilTimeout(() => world.Map.listerThings.ThingsOfDef(drop.burstProjectile).Count == 0
+                && world.Map.listerThings.ThingsOfDef(drop.dropProjectile).Count == 0, FallTimeout);
+            try
+            {
+                Expect.GreaterThanOrEqualTo(missile.Drops, 3, "the long flight should drop trail lights");
+                Expect.LessThanOrEqualTo(missile.BurstLights, drop.burstMaxLights - missile.Drops, "every light dropped on the way should be missing from the burst");
+                Expect.GreaterThanOrEqualTo(missile.BurstLights, (drop.burstMaxLights - missile.Drops) / 2, "the burst should still use the rest of the budget");
+            }
+            finally
+            {
+                foreach (Thing light in world.Map.listerThings.ThingsOfDef(landedDef).Where(t => t.Position.DistanceTo(target) < 45f || t.Position.DistanceTo(from) < 30f).ToList())
                 {
                     light.Destroy(DestroyMode.Vanish);
                 }
@@ -284,7 +326,7 @@ namespace MoreEccentricMissiles.Tests
             // By reflection: the mod DLL is a 1.6 build, its Vector3 comes from another assembly at compile time
             // (the game maps both to the same type at runtime).
             AccessTools.Method(typeof(Projectile_FallingLight), nameof(Projectile_FallingLight.Drop))
-                .Invoke(light, new object[] { null, start, end, height });
+                .Invoke(light, new object[] { null, start, end, height, 1 });
             return light;
         }
     }

@@ -42,7 +42,7 @@
         <defName>ETDG_Custom_Ordnance_M72PGM_Flare</defName>
         <label>M72 PGM (illuminator)</label>
         <labelShort>M72 Illuminator</labelShort>
-        <description>A precision-guided short-range missile loaded with a parachute flare and a rack of chemlights. On its way it drops chemlights, leaving a trail of light along its flight path. At the target it releases a flare and bursts in the air, scattering chemlights around the site that keep glowing after the flare has burned out.\n\nIt is designed to be loaded into vertical missile launchers on military-grade starships and requires a guidance lock to fire.</description>
+        <description>A precision-guided short-range missile loaded with a rack of chemlights. On its way it drops chemlights, leaving a trail of light along its flight path. At the target it bursts in the air with a harmless shockwave and showers the site with the remaining chemlights: one right below, a ring close around it and a few thrown far. The longer the flight, the fewer are left for the burst.\n\nIt is designed to be loaded into vertical missile launchers on military-grade starships and requires a guidance lock to fire.</description>
         <uiOrder>120</uiOrder>
         <graphicData>
             <texPath>Eccentric/Things/Items/Ordnance_M72_Flare</texPath>

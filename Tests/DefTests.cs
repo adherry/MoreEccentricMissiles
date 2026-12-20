@@ -155,8 +155,12 @@ namespace MoreEccentricMissiles.Tests
             Expect.IsNotNull(ordnance, "M72 ordnance should load with Flares2");
             Expect.IsNotNull(projectile, "M72 projectile should load with Flares2");
             Expect.ReferencesAreEqual(projectile, ordnance.ordnance.projectile, "M72 ordnance should fire the M72 projectile");
-            Expect.IsNotNull(projectile.projectile.preExplosionSpawnThingDef, "M72 should spawn a sky flare");
-            Expect.AreEqual("EccentricSkyFlareMortar", projectile.projectile.preExplosionSpawnThingDef.defName, "M72 sky flare def");
+            Expect.IsNull(projectile.projectile.preExplosionSpawnThingDef, "M72 should not spawn a sky flare any more");
+            DamageDef pop = projectile.projectile.damageDef;
+            Expect.AreEqual("ETDG_Custom_AirBurst", pop.defName, "M72 should explode with the air burst");
+            Expect.IsFalse(pop.harmsHealth, "the air burst should not harm anyone");
+            Expect.AreEqual(0, pop.defaultDamage, "the air burst should do no damage");
+            Expect.GreaterThan(projectile.projectile.explosionRadius, 0f, "the air burst should have a shockwave");
         }
 
         [Test]
@@ -185,7 +189,7 @@ namespace MoreEccentricMissiles.Tests
 
         [Test]
         [LoadIfModsActive(MEM.Flares2)]
-        public void M72BurstIsWiredToTheSkyFlare()
+        public void M72BurstIsWired()
         {
             ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
             var drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
@@ -196,29 +200,51 @@ namespace MoreEccentricMissiles.Tests
                 "burst lights should land as orange chemlights, like the trail");
             Expect.GreaterThan(burst.projectile.speed, MEM.M72Chemlight.projectile.speed, "the burst throws farther, so it should fall faster than the trail light");
             Expect.IsEmpty(drop.ConfigErrors().ToList(), "the M72 flare drop settings should have no config errors");
-            float glow = projectile.projectile.preExplosionSpawnThingDef.GetCompProperties<CompProperties_Glower>().glowRadius;
-            Expect.AreApproximatelyEqual(glow * 1.5f, Projectile_FlareDropMissile.BurstRadius(drop, projectile.projectile.preExplosionSpawnThingDef),
-                "the burst ring should be 1.5x the sky flare's glow radius");
+            Expect.AreEqual(25, drop.burstMaxLights, "the M72 should make at most 25 chemlights in all");
+            Expect.AreEqual(25, 1 + drop.burstNearCount + drop.burstScatterCount + drop.burstFarCount, "the layout should add up to the maximum");
         }
 
         [Test]
-        public void BurstOffsetsFormAJitteredRingWithAFewLightsInside()
+        public void BurstOffsetsAreOneBelowANearRingScatterAndAFarRing()
         {
             var drop = new ProjectileExtension_FlareDrop();
             for (int run = 0; run < 20; run++)
             {
-                var offsets = drop.BurstOffsets(30f);
-                Expect.AreEqual(drop.burstRingCount + drop.burstInnerCount, offsets.Count, "ring plus inner lights");
-                var ring = new List<float>();
-                var inner = new List<float>();
-                for (int i = 0; i < offsets.Count; i++)
+                var offsets = drop.BurstOffsets(25);
+                Expect.AreEqual(25, offsets.Count, "one below, near ring, scatter and far ring");
+                Expect.AreApproximatelyEqual(0f, offsets[0].distance, "the closest light lands right below the burst");
+                for (int i = 1; i < offsets.Count; i++)
                 {
-                    (i < drop.burstRingCount ? ring : inner).Add(offsets[i].distance);
+                    Expect.GreaterThanOrEqualTo(offsets[i].distance, offsets[i - 1].distance, "lights should come closest first");
                 }
-                Expect.All(ring, r => r >= 30f * (1f - drop.burstRadialJitter) - 0.01f && r <= 30f * (1f + drop.burstRadialJitter) + 0.01f,
-                    "ring lights should stay within the radial jitter");
-                Expect.GreaterThan(ring.Max() - ring.Min(), 1f, "the ring should not be a perfect circle");
-                Expect.All(inner, r => r <= 30f * 0.85f + 0.01f, "inner lights should lie inside the ring");
+                float nearMax = drop.burstNearRadius * (1f + drop.burstRadialJitter) + 0.01f;
+                Expect.All(offsets.Skip(1).Take(drop.burstNearCount), o => o.distance <= nearMax, "the next lights should be the near ring");
+                float farMin = drop.burstFarRadius * (1f - drop.burstRadialJitter) - 0.01f;
+                var far = offsets.Skip(25 - drop.burstFarCount).Select(o => o.distance).ToList();
+                Expect.GreaterThanOrEqualTo(far.Min(), farMin, "the farthest lights should be the far ring");
+                Expect.GreaterThan(far.Max() - far.Min(), 1f, "the far ring should not be a perfect circle");
+            }
+        }
+
+        [Test]
+        public void BurstBudgetDropsTheFarthestLightsFirst()
+        {
+            var drop = new ProjectileExtension_FlareDrop();
+            Expect.AreEqual(0, drop.BurstOffsets(0).Count, "no budget, no lights");
+            Expect.AreEqual(0, drop.BurstOffsets(-4).Count, "a negative budget is no budget");
+            var one = drop.BurstOffsets(1);
+            Expect.AreEqual(1, one.Count, "budget 1");
+            Expect.AreApproximatelyEqual(0f, one[0].distance, "the last light left is the one right below");
+            Expect.AreEqual(25, drop.BurstOffsets(99).Count, "never more than the maximum");
+            for (int budget = 1; budget <= 25; budget += 4)
+            {
+                var offsets = drop.BurstOffsets(budget);
+                Expect.AreEqual(budget, offsets.Count, "the budget is the number of lights");
+                if (budget <= 1 + drop.burstNearCount)
+                {
+                    Expect.All(offsets, o => o.distance <= drop.burstNearRadius * (1f + drop.burstRadialJitter) + 0.01f,
+                        "with a small budget only the lights near the target are left");
+                }
             }
         }
 

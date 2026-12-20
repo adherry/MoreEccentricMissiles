@@ -1,0 +1,14 @@
+<Defs>
+    <!-- The M72's air burst: an explosion that only looks like one. No damage, nothing hurt, no fire put out. -->
+    <DamageDef MayRequire="aelanna.eccentrictech.flares2">
+        <defName>ETDG_Custom_AirBurst</defName>
+        <label>air burst</label>
+        <canInterruptJobs>false</canInterruptJobs>
+        <makesBlood>false</makesBlood>
+        <defaultDamage>0</defaultDamage>
+        <harmsHealth>false</harmsHealth>
+        <explosionColorCenter>(255, 225, 170)</explosionColorCenter>
+        <explosionColorEdge>(255, 190, 110, 40)</explosionColorEdge>
+        <combatLogRules>Damage_Smoke</combatLogRules>
+    </DamageDef>
+</Defs>

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using DevTools.Testing;
 using EccentricDefenseGrid;
@@ -180,6 +181,45 @@ namespace MoreEccentricMissiles.Tests
             Expect.IsTrue(ordnance.costList.Any(c => c.thingDef == ThingDefOf.Chemfuel && c.count == 70), "M72 should cost 70 chemfuel");
             Expect.IsEmpty(drop.ConfigErrors().ToList(), "the M72 flare drop settings should have no config errors");
             Expect.IsEmpty(falling.ConfigErrors().ToList(), "the M72 chemlight settings should have no config errors");
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public void M72BurstIsWiredToTheSkyFlare()
+        {
+            ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
+            var drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
+            ThingDef burst = drop.burstProjectile;
+            Expect.IsNotNull(burst, "M72 should have a burst projectile");
+            Expect.IsTrue(ProjectileExtension_FlareDrop.IsDroppable(burst), "the burst projectile should be a falling light");
+            Expect.AreEqual("EccentricGlowingChemlightOrange", burst.GetModExtension<ProjectileExtension_FallingLight>()?.landedThing?.defName,
+                "burst lights should land as orange chemlights, like the trail");
+            Expect.GreaterThan(burst.projectile.speed, MEM.M72Chemlight.projectile.speed, "the burst throws farther, so it should fall faster than the trail light");
+            Expect.IsEmpty(drop.ConfigErrors().ToList(), "the M72 flare drop settings should have no config errors");
+            float glow = projectile.projectile.preExplosionSpawnThingDef.GetCompProperties<CompProperties_Glower>().glowRadius;
+            Expect.AreApproximatelyEqual(glow * 1.5f, Projectile_FlareDropMissile.BurstRadius(drop, projectile.projectile.preExplosionSpawnThingDef),
+                "the burst ring should be 1.5x the sky flare's glow radius");
+        }
+
+        [Test]
+        public void BurstOffsetsFormAJitteredRingWithAFewLightsInside()
+        {
+            var drop = new ProjectileExtension_FlareDrop();
+            for (int run = 0; run < 20; run++)
+            {
+                var offsets = drop.BurstOffsets(30f);
+                Expect.AreEqual(drop.burstRingCount + drop.burstInnerCount, offsets.Count, "ring plus inner lights");
+                var ring = new List<float>();
+                var inner = new List<float>();
+                for (int i = 0; i < offsets.Count; i++)
+                {
+                    (i < drop.burstRingCount ? ring : inner).Add(offsets[i].distance);
+                }
+                Expect.All(ring, r => r >= 30f * (1f - drop.burstRadialJitter) - 0.01f && r <= 30f * (1f + drop.burstRadialJitter) + 0.01f,
+                    "ring lights should stay within the radial jitter");
+                Expect.GreaterThan(ring.Max() - ring.Min(), 1f, "the ring should not be a perfect circle");
+                Expect.All(inner, r => r <= 30f * 0.85f + 0.01f, "inner lights should lie inside the ring");
+            }
         }
 
         [Test]

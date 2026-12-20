@@ -21,6 +21,8 @@ namespace MoreEccentricMissiles.Tests
         public static ThingDef M73Ordnance => DefDatabase<ThingDef>.GetNamed("ETDG_Custom_Ordnance_M73PGM_Heal");
         public static ThingDef M73Projectile => DefDatabase<ThingDef>.GetNamed("ETDG_Custom_Projectile_M73PGM_Heal");
 
+        public static ThingDef M72Chemlight => DefDatabase<ThingDef>.GetNamed(M72ChemlightName);
+
         public const string M72OrdnanceName = "ETDG_Custom_Ordnance_M72PGM_Flare";
         public const string M72ProjectileName = "ETDG_Custom_Projectile_M72PGM_Flare";
         public const string M72ChemlightName = "ETDG_Custom_Projectile_M72_Chemlight";

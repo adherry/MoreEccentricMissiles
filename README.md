@@ -9,9 +9,11 @@ This missile creates a large smoke screen at the destination. Good to approach o
 - Cost: 50 steel, 35 chemfuel, 2 components
 - Requires: Smokepop belt research
 
-## M72 PGM (Flare) req. Eccentric Extras: Flare
+## M72 PGM (Illuminator) req. Eccentric Extras: Flare
 
 This missile drops a chemlight every few tiles along its flight path and creates a flare at the destination, so a long shot leaves a trail of light from your base to the target. Good if you want a light trail to a destination like a Noctolith.
+
+At the target it also bursts in the air and scatters chemlights around the site: mostly on a ring 1.5 times as wide as the flare's light, with a few inside it. The chemlights keep glowing after the flare has burned out.
 
 - Cost: 50 steel, 70 chemfuel, 2 components
 - Requires: Eccentric Extras - Flares to be active

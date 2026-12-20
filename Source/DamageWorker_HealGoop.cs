@@ -21,7 +21,7 @@ namespace MoreEccentricMissiles
     }
 
     /// <summary>
-    /// Deals no damage. Tends every wound on non-mechanoid pawns (like Coagulate),
+    /// Deals no damage. Tends every wound on organic pawns (like Coagulate; not mechanoids or drones),
     /// then applies the heal-goop hediff and mood thought.
     /// </summary>
     public class DamageWorker_HealGoop : DamageWorker
@@ -29,7 +29,7 @@ namespace MoreEccentricMissiles
         public override DamageResult Apply(DamageInfo dinfo, Thing victim)
         {
             DamageResult result = new DamageResult();
-            if (!(victim is Pawn pawn) || pawn.Dead || pawn.RaceProps.IsMechanoid)
+            if (!(victim is Pawn pawn) || pawn.Dead || !pawn.RaceProps.IsFlesh)
             {
                 return result;
             }

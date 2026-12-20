@@ -61,10 +61,10 @@ namespace MoreEccentricMissiles.Tests
         /// <summary>A free strip of <paramref name="length"/> (along x) x <paramref name="width"/> cells, like <see cref="Area"/>: room for a long flight.</summary>
         public CellRect Strip(int length, int width = 5) => Clear(FindFreeRect(length, width));
 
-        /// <summary>Puts a constructed roof on <paramref name="cell"/>; <see cref="Dispose"/> removes it again.</summary>
-        public void Roof(IntVec3 cell)
+        /// <summary>Puts a roof (default: constructed) on <paramref name="cell"/>; <see cref="Dispose"/> removes it again.</summary>
+        public void Roof(IntVec3 cell, RoofDef roof = null)
         {
-            Map.roofGrid.SetRoof(cell, RoofDefOf.RoofConstructed);
+            Map.roofGrid.SetRoof(cell, roof ?? RoofDefOf.RoofConstructed);
             roofedCells.Add(cell);
         }
 

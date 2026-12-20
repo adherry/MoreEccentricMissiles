@@ -154,7 +154,9 @@ namespace MoreEccentricMissiles.Tests
 
             try
             {
-                Expect.IsEmpty(colonist.health.hediffSet.hediffs, "the shockwave should not hurt a pawn standing next to it");
+                // Only wounds: the pawn is naked and the map ticks, so unrelated hediffs can appear.
+                Expect.IsEmpty(TestWorld.Injuries(colonist), "the shockwave should not hurt a pawn standing next to it, has "
+                    + string.Join(", ", colonist.health.hediffSet.hediffs.Select(h => h.def.defName)));
                 Expect.IsFalse(colonist.Dead || colonist.Downed, "the pawn should be fine");
             }
             finally
@@ -217,7 +219,7 @@ namespace MoreEccentricMissiles.Tests
             ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
             ProjectileExtension_FlareDrop drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
             ThingDef landedDef = DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName);
-            // Short flight: too short for any trail light (none within the last stopDistance cells), so the burst has all 25.
+            // Short flight: too short for any trail light (none within the last stopDistance cells), so the burst has all 30.
             IntVec3 from = Offset(target, -(int)drop.stopDistance + 2);
             var missile = world.Launch(projectile, from, target) as Projectile_FlareDropMissile;
             Expect.IsNotNull(missile, "the M72 projectile should spawn as Projectile_FlareDropMissile");
@@ -276,6 +278,105 @@ namespace MoreEccentricMissiles.Tests
                 {
                     light.Destroy(DestroyMode.Vanish);
                 }
+            }
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator M72BurstsAboveAConstructedRoof() => M72BurstsAbove(RoofDefOf.RoofConstructed);
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator M72BurstsAboveAMountainRoof() => M72BurstsAbove(RoofDefOf.RoofRockThick);
+
+        private IEnumerator M72BurstsAbove(RoofDef roof)
+        {
+            CellRect area = world.Area(11);
+            IntVec3 target = area.CenterCell;
+            ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
+            Pawn colonist = world.Colonist(target);
+            world.Roof(target, roof);
+            var missile = world.Launch(projectile, Offset(target, -8), target) as Projectile_FlareDropMissile;
+
+            yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
+            yield return WaitForExplosion();
+            yield return WaitForLights(projectile);
+            try
+            {
+                Expect.ReferencesAreEqual(roof, target.GetRoof(world.Map), "the burst in the air should leave the roof intact");
+                Expect.IsFalse(colonist.Dead, "the pawn under the roof should live");
+                Expect.IsEmpty(TestWorld.Injuries(colonist), "the pawn under the roof should not be hurt");
+                Expect.GreaterThan(missile.BurstLights, 0, "the missile should still burst and throw its lights");
+            }
+            finally
+            {
+                ClearLights(target);
+            }
+        }
+
+        [Test]
+        public IEnumerator M73BreaksAConstructedRoof()
+        {
+            CellRect area = world.Area(11);
+            IntVec3 target = area.CenterCell;
+            world.Roof(target);
+            Projectile missile = world.Launch(MEM.M73Projectile, Offset(target, -8), target);
+
+            yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
+            yield return WaitForExplosion();
+
+            Expect.IsFalse(target.Roofed(world.Map), "the M73 dives into its target, so it should break the roof like other PGMs");
+            Expect.IsNotNull(target.GetFirstThing(world.Map, MEM.GoopFilth), "the goop should still burst below");
+        }
+
+        [Test]
+        [LoadIfModsActive(MEM.Flares2)]
+        public IEnumerator M72KeepsLightsForTheBurstOnAVeryLongFlight()
+        {
+            CellRect strip = world.Strip(46);
+            IntVec3 from = new IntVec3(strip.minX, 0, strip.CenterCell.z);
+            IntVec3 target = new IntVec3(strip.maxX, 0, strip.CenterCell.z);
+            ThingDef projectile = DefDatabase<ThingDef>.GetNamed(MEM.M72ProjectileName);
+            ProjectileExtension_FlareDrop drop = projectile.GetModExtension<ProjectileExtension_FlareDrop>();
+            // The test map has no room for 200+ cells; dropping far more often uses up the trail lights just the same.
+            float interval = drop.dropInterval;
+            drop.dropInterval = 0.5f;
+            Projectile_FlareDropMissile missile;
+            try
+            {
+                missile = world.Launch(projectile, from, target) as Projectile_FlareDropMissile;
+                yield return new WaitUntilTimeout(() => missile.Destroyed, FlightTimeout);
+            }
+            finally
+            {
+                drop.dropInterval = interval;
+            }
+            yield return WaitForLights(projectile);
+            try
+            {
+                Expect.AreEqual(drop.maxDrops, missile.Drops, "the trail should use up all its lights");
+                Expect.InRange(missile.BurstLights, 1, drop.burstMaxLights - drop.maxDrops, "the reserved lights should be left for the burst");
+            }
+            finally
+            {
+                ClearLights(target);
+                ClearLights(from);
+            }
+        }
+
+        private IEnumerator WaitForLights(ThingDef missileDef)
+        {
+            ProjectileExtension_FlareDrop drop = missileDef.GetModExtension<ProjectileExtension_FlareDrop>();
+            yield return new WaitUntilTimeout(() => world.Map.listerThings.ThingsOfDef(drop.burstProjectile).Count == 0
+                && world.Map.listerThings.ThingsOfDef(drop.dropProjectile).Count == 0, FallTimeout);
+        }
+
+        private void ClearLights(IntVec3 centre)
+        {
+            ThingDef landed = DefDatabase<ThingDef>.GetNamed(MEM.LandedChemlightName);
+            foreach (Thing light in world.Map.listerThings.ThingsOfDef(landed).Where(t => t.Position.DistanceTo(centre) < 45f).ToList())
+            {
+                light.Destroy(DestroyMode.Vanish);
             }
         }
 

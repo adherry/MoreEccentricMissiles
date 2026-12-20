@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MoreEccentricMissiles.ChemlightColour>M72 Illuminator chemlight colour</MoreEccentricMissiles.ChemlightColour>
+  <MoreEccentricMissiles.DefaultOption>{0} (default)</MoreEccentricMissiles.DefaultOption>
+  <MoreEccentricMissiles.Rainbow>Rainbow</MoreEccentricMissiles.Rainbow>
+  <MoreEccentricMissiles.RainbowTip>Each chemlight takes the next colour of the rainbow. The burst at the target carries on where the trail stopped.</MoreEccentricMissiles.RainbowTip>
+  <MoreEccentricMissiles.ChemlightColourNote>Applies to missiles launched from now on.</MoreEccentricMissiles.ChemlightColourNote>
+</LanguageData>

@@ -15,6 +15,7 @@ This missile drops a chemlight every few tiles along its flight path, so a long 
 
 At the target it bursts in the air with a harmless shockwave (it hurts nothing) and showers the site with the chemlights it has left: one lands right below, a ring of them close around it, and the rest are thrown far, a few scattered and the others on a wide ring about 30 tiles out. It carries 25 chemlights in all, and every one dropped on the way is missing from the burst, the farthest ones first. So a short shot lights a big area, and a long shot leaves a trail and a small lit spot.
 
+- The chemlight colour can be changed in the mod settings: red, orange (default), yellow, green, blue, purple, or darklight with Ideology. Rainbow mode gives each chemlight the next colour from red to purple; the burst carries on where the trail stopped, from the middle outwards
 - Cost: 50 steel, 70 chemfuel, 2 components
 - Requires: Eccentric Extras - Flares to be active
 
@@ -47,7 +48,7 @@ This writes `1.6/Assemblies/MoreEccentricMissiles.dll`. RimWorld 1.7 loads the s
 
 # Tests
 
-`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 air burst and its chemlight trail).
+`Tests/` holds in-game tests for RimWorld 1.7, written for [DevTools](https://github.com/SmashPhil/DevTools). They build to `Tests/bin`, so they are never shipped and never load in normal play. They cover the def wiring of all three missiles, the heal-goop damage worker (what gets tended, numbing, thoughts, mechanoids, animals, dead pawns, buildings) and the missiles on the map (M73 impact + goop, blast radius, shields, a real staged flight, M71 smoke, M72 air burst, its chemlight trail and colour setting).
 
 ```
 dotnet build -c Release Tests/MoreEccentricMissiles.Tests.csproj

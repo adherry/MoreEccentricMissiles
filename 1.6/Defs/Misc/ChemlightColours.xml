@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- The chemlight colours the M72 can be set to in the mod settings; all of them are Flares2's own chemlights -->
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2">
+    <defName>ETDG_Custom_ChemlightColour_Red</defName>
+    <label>red</label>
+    <landedThing>EccentricGlowingChemlightRed</landedThing>
+    <order>10</order>
+  </MoreEccentricMissiles.ChemlightColourDef>
+  <!-- the default, see MissileSettings.DefaultColour -->
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2">
+    <defName>ETDG_Custom_ChemlightColour_Orange</defName>
+    <label>orange</label>
+    <landedThing>EccentricGlowingChemlightOrange</landedThing>
+    <order>20</order>
+  </MoreEccentricMissiles.ChemlightColourDef>
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2">
+    <defName>ETDG_Custom_ChemlightColour_Yellow</defName>
+    <label>yellow</label>
+    <landedThing>EccentricGlowingChemlightYellow</landedThing>
+    <order>30</order>
+  </MoreEccentricMissiles.ChemlightColourDef>
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2">
+    <defName>ETDG_Custom_ChemlightColour_Green</defName>
+    <label>green</label>
+    <landedThing>EccentricGlowingChemlightGreen</landedThing>
+    <order>40</order>
+  </MoreEccentricMissiles.ChemlightColourDef>
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2">
+    <defName>ETDG_Custom_ChemlightColour_Blue</defName>
+    <label>blue</label>
+    <landedThing>EccentricGlowingChemlightBlue</landedThing>
+    <order>50</order>
+  </MoreEccentricMissiles.ChemlightColourDef>
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2">
+    <defName>ETDG_Custom_ChemlightColour_Purple</defName>
+    <label>purple</label>
+    <landedThing>EccentricGlowingChemlightPurple</landedThing>
+    <order>60</order>
+  </MoreEccentricMissiles.ChemlightColourDef>
+  <!-- Flares2 only has this one with Ideology; not a rainbow colour -->
+  <MoreEccentricMissiles.ChemlightColourDef MayRequire="aelanna.eccentrictech.flares2,Ludeon.RimWorld.Ideology">
+    <defName>ETDG_Custom_ChemlightColour_Darklight</defName>
+    <label>darklight</label>
+    <landedThing>EccentricGlowingChemlightDarklight</landedThing>
+    <order>70</order>
+    <inRainbow>false</inRainbow>
+  </MoreEccentricMissiles.ChemlightColourDef>
+</Defs>

@@ -155,6 +155,9 @@ namespace MoreEccentricMissiles
 
         private int burstLights;
 
+        /// <summary>Fixed at launch, so changing the setting does not recolour a missile in flight. Empty = the drop defs' own colour.</summary>
+        private List<ChemlightColourDef> colours = new List<ChemlightColourDef>();
+
         /// <summary>Lights thrown by the burst at the target (0 before the missile arrives).</summary>
         public int BurstLights => burstLights;
 
@@ -170,6 +173,7 @@ namespace MoreEccentricMissiles
             base.Launch(launcher, origin, usedTarget, intendedTarget, hitFlags, preventFriendlyFire, equipment, targetCoverDef);
             lastDropPosition = this.origin.Yto0();
             drops = 0;
+            colours = MoreEccentricMissilesMod.Settings.ColourSequence();
         }
 
         public override void ExposeData()
@@ -177,6 +181,13 @@ namespace MoreEccentricMissiles
             base.ExposeData();
             Scribe_Values.Look(ref lastDropPosition, "lastDropPosition");
             Scribe_Values.Look(ref drops, "drops");
+            Scribe_Collections.Look(ref colours, "colours", LookMode.Def);
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                // Null in saves from before the colours, null entries for colours that are gone (Ideology removed).
+                colours = colours ?? new List<ChemlightColourDef>();
+                colours.RemoveAll(c => c == null);
+            }
         }
 
         protected override void TickInterval(int delta)
@@ -235,6 +246,18 @@ namespace MoreEccentricMissiles
             }
         }
 
+        /// <summary>
+        /// Gives <paramref name="light"/> the next colour. One sequence for the whole flight: the burst carries on where the
+        /// trail stopped. Lights that were never made (roofed cells etc.) use up no colour.
+        /// </summary>
+        private void PaintNext(Projectile_FallingLight light)
+        {
+            if (colours.Count > 0)
+            {
+                light.LandedThing = colours[(drops + burstLights) % colours.Count].landedThing;
+            }
+        }
+
         private void Burst(ProjectileExtension_FlareDrop props, Map map, Vector3 centre, Thing thrower)
         {
             foreach ((float angle, float distance) in props.BurstOffsets(props.burstMaxLights - drops))
@@ -246,6 +269,7 @@ namespace MoreEccentricMissiles
                     continue;
                 }
                 var light = (Projectile_FallingLight)GenSpawn.Spawn(props.burstProjectile, centre.ToIntVec3(), map);
+                PaintNext(light);
                 light.Drop(thrower, centre, landing, props.burstHeight, props.burstMinFallTicks);
                 burstLights++;
             }
@@ -276,6 +300,7 @@ namespace MoreEccentricMissiles
                 return;
             }
             var light = (Projectile_FallingLight)GenSpawn.Spawn(props.dropProjectile, dropCell, map);
+            PaintNext(light);
             light.Drop(launcher, here, landing, effects.currentVisualHeight);
             drops++;
         }

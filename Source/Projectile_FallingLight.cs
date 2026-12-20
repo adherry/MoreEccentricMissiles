@@ -52,6 +52,20 @@ namespace MoreEccentricMissiles
 
         private int fallTicks;
 
+        private ThingDef landedThing;
+
+        /// <summary>
+        /// What this light turns into when it lands, also the texture it falls with. Default: the def's
+        /// <see cref="ProjectileExtension_FallingLight.landedThing"/>.
+        /// </summary>
+        public ThingDef LandedThing
+        {
+            get => landedThing ?? Props?.landedThing;
+            set => landedThing = value;
+        }
+
+        public override Material DrawMat => landedThing?.graphic?.MatSingle ?? base.DrawMat;
+
         /// <summary>The drawn height above the ground right now: <see cref="StartHeight"/> at the drop, 0 on landing.</summary>
         public float CurrentHeight
         {
@@ -101,6 +115,7 @@ namespace MoreEccentricMissiles
             Scribe_Values.Look(ref startAngle, "startAngle");
             Scribe_Values.Look(ref spinRate, "spinRate");
             Scribe_Values.Look(ref fallTicks, "fallTicks");
+            Scribe_Defs.Look(ref landedThing, "landedThing");
         }
 
         protected override void ImpactSomething()
@@ -115,13 +130,14 @@ namespace MoreEccentricMissiles
             IntVec3 cell = Position;
             Vector3 offset = (DrawPos - cell.ToVector3Shifted()).Yto0();
             float angle = CurrentAngle;
+            ThingDef landed = LandedThing;
             Destroy();
-            if (blockedByShield || map == null || Props?.landedThing == null || !cell.InBounds(map) || cell.Roofed(map)
+            if (blockedByShield || map == null || landed == null || !cell.InBounds(map) || cell.Roofed(map)
                 || cell.Impassable(map))
             {
                 return;
             }
-            Thing light = ThingMaker.MakeThing(Props.landedThing);
+            Thing light = ThingMaker.MakeThing(landed);
             IlluminatorPose.Set(light, angle, offset);
             GenSpawn.Spawn(light, cell, map);
         }

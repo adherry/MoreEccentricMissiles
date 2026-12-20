@@ -39,6 +39,16 @@ namespace MoreEccentricMissiles.Tests
     {
         public readonly Map Map = Find.CurrentMap;
 
+        private readonly bool oldRainbow = MoreEccentricMissilesMod.Settings.rainbow;
+        private readonly string oldColour = MoreEccentricMissilesMod.Settings.colour;
+
+        /// <summary>Starts every test with the default M72 colour; <see cref="Dispose"/> restores the settings.</summary>
+        public TestWorld()
+        {
+            MoreEccentricMissilesMod.Settings.rainbow = false;
+            MoreEccentricMissilesMod.Settings.colour = MissileSettings.DefaultColour;
+        }
+
         private readonly List<Thing> spawned = new List<Thing>();
         private readonly List<CellRect> usedRects = new List<CellRect>();
         private readonly List<IntVec3> roofedCells = new List<IntVec3>();
@@ -203,6 +213,8 @@ namespace MoreEccentricMissiles.Tests
 
         public void Dispose()
         {
+            MoreEccentricMissilesMod.Settings.rainbow = oldRainbow;
+            MoreEccentricMissilesMod.Settings.colour = oldColour;
             for (int i = spawned.Count - 1; i >= 0; i--)
             {
                 Thing thing = spawned[i];

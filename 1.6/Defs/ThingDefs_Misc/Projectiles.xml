@@ -111,7 +111,7 @@
         </modExtensions>
     </ThingDef>
     <!-- M72 chemlight, dropped by the M72 in flight: falls from the missile and lands as a Flares2 chemlight
-         (orange, the M72's colour). The fall time is driftDistance / speed: 1.5 cells at 3 = 50 ticks. -->
+         (orange by default; the missile overrides it with the colour from the mod settings). The fall time is driftDistance / speed: 1.5 cells at 3 = 50 ticks. -->
     <ThingDef ParentName="BaseGrenadeProjectile" Name="ETDG_Custom_Projectile_M72_Chemlight" MayRequire="aelanna.eccentrictech.flares2">
         <defName>ETDG_Custom_Projectile_M72_Chemlight</defName>
         <label>falling chemlight</label>

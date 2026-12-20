@@ -25,12 +25,13 @@ memories in `~/claude/rimworld/memory/` (index `MEMORY.md`).
 - `1.6/Defs/Misc/HealGoop.xml`: heal-goop DamageDef, HediffDef (numbing), ThoughtDefs, filth.
 - `Source/`: net472 project for the M73 (`DamageWorker_HealGoop`, `Projectile_HealGoopMissile`) and the M72
   chemlight trail (`Projectile_FlareDropMissile` drops `Projectile_FallingLight`s in flight; no reference to
-  Flares2's DLL, its defs are looked up by name), output `1.6/Assemblies/MoreEccentricMissiles.dll` (**committed**;
+  Flares2's DLL, its defs are looked up by name), `MissileSettings` (mod settings: M72 chemlight colour or rainbow;
+  the colours are `ChemlightColourDef`s in `1.6/Defs/Misc/ChemlightColours.xml`), output `1.6/Assemblies/MoreEccentricMissiles.dll` (**committed**;
   rebuild after every code change). Build: `dotnet build -c Release Source`. RimWorld refs come from
   `Krafs.Rimworld.Ref 1.6.4871` (the local game may be 1.7); the Workshop path defaults to the Linux Steam library
   (`-p:WorkshopDir=...` to override).
 - `Languages/German (Deutsch)/DefInjected/`: German translation. Keep it in sync when English labels/descriptions change.
-  M72 strings live in `Mods/Flares2/Languages/...` (that def only exists with Flares2).
+  Settings strings are Keyed (`Languages/*/Keyed/Settings.xml`, English too). M72 strings live in `Mods/Flares2/Languages/...` (that def only exists with Flares2).
 - `Textures/Eccentric/Things/`: item and projectile textures.
 - `README.md` (GitHub) and `steam-workshop.md` (Workshop description): keep both in sync when features or stats change.
   Never edit `steam-workshop.txt` by hand; regenerate the BBCode with

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <MoreEccentricMissiles.ChemlightColour>Knicklichtfarbe des M72 Illuminators</MoreEccentricMissiles.ChemlightColour>
+  <MoreEccentricMissiles.DefaultOption>{0} (Standard)</MoreEccentricMissiles.DefaultOption>
+  <MoreEccentricMissiles.Rainbow>Regenbogen</MoreEccentricMissiles.Rainbow>
+  <MoreEccentricMissiles.RainbowTip>Jedes Knicklicht bekommt die nächste Farbe des Regenbogens. Der Knall am Ziel macht dort weiter, wo die Spur aufgehört hat.</MoreEccentricMissiles.RainbowTip>
+  <MoreEccentricMissiles.ChemlightColourNote>Gilt für Raketen, die ab jetzt abgefeuert werden.</MoreEccentricMissiles.ChemlightColourNote>
+</LanguageData>
